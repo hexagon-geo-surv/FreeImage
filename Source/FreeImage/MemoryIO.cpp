@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // Memory Input/Output functions
 //
 // Design and implementation by
 // - Ryan Rubley <ryan@lostreality.org> 
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -155,7 +155,7 @@ Moves the memory pointer to a specified location
 @return Returns TRUE if successful, returns FALSE otherwise
 */
 BOOL DLL_CALLCONV
-FreeImage_SeekMemory(FIMEMORY *stream, long offset, int origin) {
+FreeImage_SeekMemory(FIMEMORY *stream, int offset, int origin) {
 	FreeImageIO io;
 	SetMemoryIO(&io);
 
@@ -172,7 +172,7 @@ Gets the current position of a memory pointer
 @param stream Target FIMEMORY structure
 @return Returns the current file position if successful, -1 otherwise
 */
-long DLL_CALLCONV
+int DLL_CALLCONV
 FreeImage_TellMemory(FIMEMORY *stream) {
 	FreeImageIO io;
 	SetMemoryIO(&io);

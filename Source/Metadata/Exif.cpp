@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // Metadata functions implementation
 // Exif metadata model
 //
 // Design and implementation by
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 //
 // Based on the following implementations:
 // - metadata-extractor : http://www.drewnoakes.com/code/exif/
@@ -493,7 +493,7 @@ processExifTag(FIBITMAP *dib, FITAG *tag, char *pval, BOOL msb_order, TagLib::MD
 	@return 
 */
 static BOOL 
-jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, unsigned long offset, unsigned int length, BOOL msb_order) {
+jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, unsigned int offset, unsigned int length, BOOL msb_order) {
 	WORD de, nde;
 
 	std::stack<WORD>			destack;	// directory entries stack
@@ -701,7 +701,7 @@ jpeg_read_exif_profile(FIBITMAP *dib, const BYTE *dataptr, unsigned int datalen)
 		}
 
 		// this is the offset to the first IFD
-		unsigned long first_offset = ReadUint32(bMotorolaOrder, profile + 4);
+		unsigned int first_offset = ReadUint32(bMotorolaOrder, profile + 4);
 
 		/*
 		Note: as FreeImage 3.14.0, this test is no longer needed for images with similar suspicious offset

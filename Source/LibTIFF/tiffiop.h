@@ -1,4 +1,4 @@
-/* $Id: tiffiop.h,v 1.33 2010/07/25 18:46:05 drolon Exp $ */
+﻿/* $Id: tiffiop.h,v 1.33 2010/07/25 18:46:05 drolon Exp $ */
 
 /*
  * Copyright (c) 1988-1997 Sam Leffler
@@ -37,7 +37,12 @@
 #endif
 
 #ifdef HAVE_SYS_TYPES_H
-# include <sys/types.h>
+#ifdef UNDER_CE
+#include<windows.h>
+#include<types.h>
+#else
+#  include <sys/types.h>    /* for off_t */
+#endif // UNDER_CE
 #endif
 
 #ifdef HAVE_STRING_H
@@ -101,7 +106,7 @@ typedef	void (*TIFFTileMethod)(TIFF*, uint32*, uint32*);
 
 struct tiff {
 	char*		tif_name;	/* name of open file */
-	int		tif_fd;		/* open file descriptor */
+	thandle_t		tif_fd;		/* open file descriptor */
 	int		tif_mode;	/* open mode (O_*) */
 	uint32		tif_flags;
 #define	TIFF_FILLORDER		0x00003	/* natural bit fill order for machine */

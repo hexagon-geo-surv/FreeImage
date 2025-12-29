@@ -512,6 +512,20 @@ exifFieldInfo[] = {
       1,	0,	"ImageUniqueID" }
 };
 
+#ifndef HAVE_SEARCH_H
+void * lfind(const void *key, const void *base, size_t *nmemb, size_t size,
+             int(*compar)(const void *, const void *))
+{
+    char *element, *end;
+    end = (char *)base + *nmemb * size;
+    for (element = (char *)base; element < end; element += size)
+    if (!compar(element, key))      /* key found */
+        return element;
+
+    return NULL;
+}
+#endif // HAVE_SEARCH_H
+
 const TIFFFieldInfo *
 _TIFFGetFieldInfo(size_t *size)
 {
@@ -743,6 +757,38 @@ _TIFFSampleToTagType(TIFF* tif)
 	return (TIFF_UNDEFINED);
 }
 
+#ifdef UNDER_CE
+void *b_search(const void *key, const void *base,
+               size_t nmemb, size_t size,
+               int (*compar)(const void *, const void *))
+{
+    size_t odd_mask, bytes;
+    const char *center, *high, *low;
+    int comp;
+
+    odd_mask = ((size ^ (size - 1)) >> 1) + 1;
+    low = base;
+    bytes = nmemb == 0 ? size : size + 1;
+    center = low + nmemb * size;
+    comp = 0;
+    while (bytes != size) {
+        if (comp > 0) {
+            low = center;
+        } else {
+            high = center;
+        }
+        bytes = high - low;
+        center = low + ((bytes & odd_mask ? bytes - size : bytes) >> 1);
+        comp = compar(key, center);
+        if (comp == 0) {
+            return (void *)center;
+        }
+    }
+    return NULL;
+}
+
+#endif // UNDER_CE
+
 const TIFFFieldInfo*
 _TIFFFindFieldInfo(TIFF* tif, ttag_t tag, TIFFDataType dt)
 {
@@ -762,12 +808,19 @@ _TIFFFindFieldInfo(TIFF* tif, ttag_t tag, TIFFDataType dt)
 	/* NB: use sorted search (e.g. binary search) */
 	key.field_tag = tag;
         key.field_type = dt;
-
+#ifdef UNDER_CE
+        ret = (const TIFFFieldInfo **) b_search(&pkey,
+            tif->tif_fieldinfo, 
+            tif->tif_nfields,
+            sizeof(TIFFFieldInfo *), 
+            tagCompare);
+#else
 	ret = (const TIFFFieldInfo **) bsearch(&pkey,
 					       tif->tif_fieldinfo, 
 					       tif->tif_nfields,
 					       sizeof(TIFFFieldInfo *), 
 					       tagCompare);
+#endif // UNDER_CE
 	return tif->tif_foundfield = (ret ? *ret : NULL);
 }
 

@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // FreeImage Plugin Interface
 //
 // Design and implementation by
@@ -68,6 +68,8 @@ public :
 	int Size() const;
 	BOOL IsEmpty() const;
 
+    void Deinit();
+
 private :
 	std::map<int, PluginNode *> m_plugin_map;
 	int m_node_count;
@@ -99,36 +101,46 @@ extern "C" {
 // ==========================================================
 //   Internal plugins
 // ==========================================================
-
-void DLL_CALLCONV InitBMP(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitCUT(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitICO(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitIFF(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitJPEG(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitKOALA(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitLBM(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitMNG(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitPCD(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitPCX(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitPNG(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitPNM(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitPSD(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitRAS(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitTARGA(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitTIFF(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitWBMP(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitXBM(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitXPM(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitDDS(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitGIF(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitHDR(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitG3(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitSGI(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitEXR(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitJ2K(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitJP2(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitPFM(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitPICT(Plugin *plugin, int format_id);
-void DLL_CALLCONV InitRAW(Plugin *plugin, int format_id);
+#ifndef LEICA_REDUCED_PLUGINLIST
+    void DLL_CALLCONV InitBMP(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitCUT(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitICO(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitIFF(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitJPEG(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitKOALA(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitLBM(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitMNG(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitPCD(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitPCX(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitPNG(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitPNM(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitPSD(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitRAS(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitTARGA(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitTIFF(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitWBMP(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitXBM(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitXPM(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitDDS(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitGIF(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitHDR(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitG3(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitSGI(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitEXR(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitJ2K(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitJP2(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitPFM(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitPICT(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitRAW(Plugin *plugin, int format_id);
+#else
+    void DLL_CALLCONV InitBMP(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitLeicaJPEG(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitTIFF(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitWBMP(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitGIF(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitFsJPEG(Plugin *plugin, int format_id);
+	void DLL_CALLCONV InitWinAPIJPEG(Plugin *plugin, int format_id);
+    void DLL_CALLCONV InitPNG(Plugin *plugin, int format_id);
+#endif
 
 #endif //!PLUGIN_H

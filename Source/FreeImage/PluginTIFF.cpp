@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // TIFF Loader and Writer
 //
 // Design and implementation by 
 // - Floris van den Berg (flvdberg@wxs.nl)
-// - Hervé Drolon (drolon@infonie.fr)
+// - HervÃ© Drolon (drolon@infonie.fr)
 // - Markus Loibl (markus.loibl@epost.de)
 // - Luca Piergentili (l.pierge@terra.es)
 // - Detlev Vendt (detlev.vendt@brillit.de)
@@ -154,14 +154,18 @@ _tiffCloseProc(thandle_t fd) {
 	return 0;
 }
 
+#ifdef UNDER_CE
+//#include <sys/stat.h>
+#else
 #include <sys/stat.h>
+#endif //UNDER_CE
 
 static toff_t
 _tiffSizeProc(thandle_t handle) {
     fi_TIFFIO *fio = (fi_TIFFIO*)handle;
-    long currPos = fio->io->tell_proc(fio->handle);
+    int currPos = fio->io->tell_proc(fio->handle);
     fio->io->seek_proc(fio->handle, 0, SEEK_END);
-    long fileSize = fio->io->tell_proc(fio->handle);
+    int fileSize = fio->io->tell_proc(fio->handle);
     fio->io->seek_proc(fio->handle, currPos, SEEK_SET);
     return fileSize;
 }
@@ -192,12 +196,8 @@ TIFFFdOpen(thandle_t handle, const char *name, const char *mode) {
 	    _tiffReadProc, _tiffWriteProc, _tiffSeekProc, _tiffCloseProc,
 	    _tiffSizeProc, _tiffMapProc, _tiffUnmapProc);
 
-	// Warning: tif_fd is declared as 'int' currently (see libTIFF), 
-    // may result in incorrect file pointers inside libTIFF on 
-    // 64bit machines (sizeof(int) != sizeof(long)). 
-    // Needs to be fixed within libTIFF.
     if (tif)
-		tif->tif_fd = (long)handle;
+        tif->tif_fd = handle;
 
 	return tif;
 }
@@ -214,33 +214,36 @@ TIFFOpen(const char* name, const char* mode) {
 // ----------------------------------------------------------
 //   TIFF library FreeImage-specific routines.
 // ----------------------------------------------------------
+#ifndef TIFF_PLUGIN_EXPORT
+#define TIFF_PLUGIN_EXPORT
+#endif
 
-tdata_t
+TIFF_PLUGIN_EXPORT tdata_t
 _TIFFmalloc(tsize_t s) {
 	return malloc(s);
 }
 
-void
+TIFF_PLUGIN_EXPORT void
 _TIFFfree(tdata_t p) {
 	free(p);
 }
 
-tdata_t
+TIFF_PLUGIN_EXPORT tdata_t
 _TIFFrealloc(tdata_t p, tsize_t s) {
 	return realloc(p, s);
 }
 
-void
+TIFF_PLUGIN_EXPORT void
 _TIFFmemset(tdata_t p, int v, tsize_t c) {
 	memset(p, v, (size_t) c);
 }
 
-void
+TIFF_PLUGIN_EXPORT void
 _TIFFmemcpy(tdata_t d, const tdata_t s, tsize_t c) {
 	memcpy(d, s, (size_t) c);
 }
 
-int
+TIFF_PLUGIN_EXPORT int
 _TIFFmemcmp(const tdata_t p1, const tdata_t p2, tsize_t c) {
 	return (memcmp(p1, p2, (size_t) c));
 }
@@ -253,7 +256,7 @@ static void
 msdosWarningHandler(const char* module, const char* fmt, va_list ap) {
 }
 
-TIFFErrorHandler _TIFFwarningHandler = msdosWarningHandler;
+TIFF_PLUGIN_EXPORT TIFFErrorHandler _TIFFwarningHandler = msdosWarningHandler;
 
 static void
 msdosErrorHandler(const char* module, const char* fmt, va_list ap) {
@@ -268,7 +271,7 @@ msdosErrorHandler(const char* module, const char* fmt, va_list ap) {
 	*/
 }
 
-TIFFErrorHandler _TIFFerrorHandler = msdosErrorHandler;
+TIFF_PLUGIN_EXPORT TIFFErrorHandler _TIFFerrorHandler = msdosErrorHandler;
 
 // ----------------------------------------------------------
 
@@ -348,10 +351,10 @@ WriteResolution(TIFF *tiff, FIBITMAP *dib) {
 
 	TIFFSetField(tiff, TIFFTAG_RESOLUTIONUNIT, RESUNIT_INCH);
 
-	res = (unsigned long) (0.5 + 0.0254 * FreeImage_GetDotsPerMeterX(dib));
+	res = (unsigned int) (0.5 + 0.0254 * FreeImage_GetDotsPerMeterX(dib));
 	TIFFSetField(tiff, TIFFTAG_XRESOLUTION, res);
 
-	res = (unsigned long) (0.5 + 0.0254 * FreeImage_GetDotsPerMeterY(dib));
+	res = (unsigned int) (0.5 + 0.0254 * FreeImage_GetDotsPerMeterY(dib));
 	TIFFSetField(tiff, TIFFTAG_YRESOLUTION, res);
 }
 
@@ -747,7 +750,7 @@ tiff_read_iptc_profile(TIFF *tiff, FIBITMAP *dib) {
 
     if(TIFFGetField(tiff,TIFFTAG_RICHTIFFIPTC, &profile_size, &profile) == 1) {
         if (TIFFIsByteSwapped(tiff) != 0)
-			TIFFSwabArrayOfLong((uint32 *) profile, (unsigned long)profile_size);
+			TIFFSwabArrayOfLong((uint32 *) profile, (unsigned int)profile_size);
 
 		return read_iptc_profile(dib, profile, 4 * profile_size);
 	}
@@ -856,7 +859,7 @@ tiff_write_iptc_profile(TIFF *tiff, FIBITMAP *dib) {
 			memset(iptc_profile, 0, iptc_size);
 			memcpy(iptc_profile, profile, profile_size);
 			if (TIFFIsByteSwapped(tiff))
-				TIFFSwabArrayOfLong((uint32 *) iptc_profile, (unsigned long)iptc_size/4);
+				TIFFSwabArrayOfLong((uint32 *) iptc_profile, (unsigned int)iptc_size/4);
 			// Tag is type TIFF_LONG so byte length is divided by four
 			TIFFSetField(tiff, TIFFTAG_RICHTIFFIPTC, iptc_size/4, iptc_profile);
 			// release the profile data
@@ -2342,4 +2345,5 @@ InitTIFF(Plugin *plugin, int format_id) {
 	plugin->supports_export_type_proc = SupportsExportType;
 	plugin->supports_icc_profiles_proc = SupportsICCProfiles;
 	plugin->supports_no_pixels_proc = SupportsNoPixels; 
+    plugin->deinit_proc = NULL;
 }

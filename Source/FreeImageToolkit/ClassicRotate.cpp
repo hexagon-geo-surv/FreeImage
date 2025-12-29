@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // Bitmap rotation by means of 3 shears.
 //
 // Design and implementation by
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Thorsten Radde (support@IdealSoftware.com)
 //
 // This file is part of FreeImage 3

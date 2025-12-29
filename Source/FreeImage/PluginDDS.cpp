@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // DDS Loader
 //
 // Design and implementation by
-// - Volker G�rtner (volkerg@gmx.at)
+// - Volker Gärtner (volkerg@gmx.at)
 // - Sherman Wilcox
 //
 // This file is part of FreeImage 3
@@ -370,7 +370,7 @@ public:
 	}
 };
 
-template <class DECODER> void DecodeDXTBlock (BYTE *dstData, const BYTE *srcBlock, long dstPitch, int bw, int bh) {
+template <class DECODER> void DecodeDXTBlock (BYTE *dstData, const BYTE *srcBlock, int dstPitch, int bw, int bh) {
 	DECODER decoder;
 	decoder.Setup (srcBlock);
 	for (int y = 0; y < bh; y++) {
@@ -413,7 +413,7 @@ LoadRGB (DDSURFACEDESC2 &desc, FreeImageIO *io, fi_handle handle, int page, int 
 	// read the file
 	int line   = CalculateLine(width, bpp);
 	int filePitch = (desc.dwFlags & DDSD_PITCH) ? (int)desc.dwPitchOrLinearSize : line;
-	long delta = (long)filePitch - (long)line;
+	int delta = (int)filePitch - (int)line;
 	for (int i = 0; i < height; i++) {
 		BYTE *pixels = FreeImage_GetScanLine(dib, height - i - 1);
 		io->read_proc (pixels, 1, line, handle);

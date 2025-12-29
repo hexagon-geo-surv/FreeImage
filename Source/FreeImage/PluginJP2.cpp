@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // JPEG2000 JP2 file format Loader and Writer
 //
 // Design and implementation by
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -87,7 +87,7 @@ Validate(FreeImageIO *io, fi_handle handle) {
 	BYTE jp2_signature[] = { 0x00, 0x00, 0x00, 0x0C, 0x6A, 0x50, 0x20, 0x20, 0x0D, 0x0A, 0x87, 0x0A };
 	BYTE signature[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-	long tell = io->tell_proc(handle);
+	int tell = io->tell_proc(handle);
 	io->read_proc(signature, 1, sizeof(jp2_signature), handle);
 	io->seek_proc(handle, tell, SEEK_SET);
 
@@ -134,7 +134,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 		opj_image_t *image = NULL;		// decoded image 
 
 		BYTE *src = NULL; 
-		long file_length;
+		int file_length;
 
 		opj_dinfo_t* dinfo = NULL;	// handle to a decompressor 
 		opj_cio_t *cio = NULL;
@@ -158,7 +158,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 		try {
 			// read the input file and put it in memory
 
-			long start_pos = io->tell_proc(handle);
+			int start_pos = io->tell_proc(handle);
 			io->seek_proc(handle, 0, SEEK_END);
 			file_length = io->tell_proc(handle) - start_pos;
 			io->seek_proc(handle, start_pos, SEEK_SET);

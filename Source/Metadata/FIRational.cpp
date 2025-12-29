@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // Helper class for rational numbers
 //
 // Design and implementation by
-// - Herv� Drolon <drolon@infonie.fr>
+// - Hervé Drolon <drolon@infonie.fr>
 //
 // This file is part of FreeImage 3
 //
@@ -74,7 +74,7 @@ FIRational::FIRational(float value) {
 		int k, count;
 		LONG n[4];
 
-		float x = fabs(value);
+		float x = static_cast<float>(fabs(value));
 		int sign = (value > 0) ? 1 : -1;
 
 		// make a continued-fraction expansion of x

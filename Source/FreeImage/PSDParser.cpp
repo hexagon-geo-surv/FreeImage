@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // Photoshop Loader
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - HervÃ© Drolon (drolon@infonie.fr)
 // - Mihail Naydenov (mnaydenov@users.sourceforge.net)
 //
 // Based on LGPL code created and published by http://sourceforge.net/projects/elynx/
@@ -852,7 +852,7 @@ FIBITMAP* psdParser::ReadImageData(FreeImageIO *io, fi_handle handle) {
 						
 							// RLE compressed packet
 							
-							// One byte of data is repeated (–len + 1) times
+							// One byte of data is repeated (â€“len + 1) times
 							
 							len ^= 0xFF; // same as (-len + 1) & 0xFF 
 							len += 2;    //

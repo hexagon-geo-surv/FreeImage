@@ -1,4 +1,4 @@
-/* $Id: tiffio.h,v 1.33 2010/07/25 18:46:05 drolon Exp $ */
+﻿/* $Id: tiffio.h,v 1.33 2010/07/25 18:46:05 drolon Exp $ */
 
 /*
  * Copyright (c) 1988-1997 Sam Leffler
@@ -362,8 +362,8 @@ extern	tsize_t TIFFTileSize(TIFF*);
 extern	tsize_t TIFFVTileSize(TIFF*, uint32);
 extern	uint32 TIFFDefaultStripSize(TIFF*, uint32);
 extern	void TIFFDefaultTileSize(TIFF*, uint32*, uint32*);
-extern	int TIFFFileno(TIFF*);
-extern  int TIFFSetFileno(TIFF*, int);
+extern	thandle_t TIFFFileno(TIFF*);
+extern  thandle_t TIFFSetFileno(TIFF*, thandle_t);
 extern  thandle_t TIFFClientdata(TIFF*);
 extern  thandle_t TIFFSetClientdata(TIFF*, thandle_t);
 extern	int TIFFGetMode(TIFF*);

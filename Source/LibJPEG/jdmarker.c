@@ -1235,7 +1235,7 @@ read_restart_marker (j_decompress_ptr cinfo)
  */
 
 GLOBAL(boolean)
-jpeg_resync_to_restart (j_decompress_ptr cinfo, int desired)
+jpeg_resync_to_restart (j_decompress_ptr cinfo, long desired)
 {
   int marker = cinfo->unread_marker;
   int action = 1;

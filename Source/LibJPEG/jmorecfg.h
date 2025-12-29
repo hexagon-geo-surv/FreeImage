@@ -1,4 +1,4 @@
-/*
+﻿/*
  * jmorecfg.h
  *
  * Copyright (C) 1991-1997, Thomas G. Lane.
@@ -10,6 +10,9 @@
  * JPEG software for special applications or support machine-dependent
  * optimizations.  Most users will not need to touch this file.
  */
+
+// Leica specific definitions
+#define LEICA_CHANGE_LIBJPEG_TO_BGR  1
 
 
 /*
@@ -318,11 +321,17 @@ typedef int boolean;
  *    is not 3 (they don't understand about dummy color components!).  So you
  *    can't use color quantization if you change that value.
  */
-
-#define RGB_RED		0	/* Offset of Red in an RGB scanline element */
-#define RGB_GREEN	1	/* Offset of Green */
-#define RGB_BLUE	2	/* Offset of Blue */
-#define RGB_PIXELSIZE	3	/* JSAMPLEs per RGB scanline element */
+#if LEICA_CHANGE_LIBJPEG_TO_BGR  // for Windows and Windows CE we have the BGR order
+    #define RGB_RED		2	/* Offset of Red in an RGB scanline element */
+    #define RGB_GREEN	1	/* Offset of Green */
+    #define RGB_BLUE	0	/* Offset of Blue */
+    #define RGB_PIXELSIZE	3	/* JSAMPLEs per RGB scanline element */
+#else
+    #define RGB_RED		0	/* Offset of Red in an RGB scanline element */
+    #define RGB_GREEN	1	/* Offset of Green */
+    #define RGB_BLUE	2	/* Offset of Blue */
+    #define RGB_PIXELSIZE	3	/* JSAMPLEs per RGB scanline element */
+#endif
 
 
 /* Definitions for speed-related optimizations. */

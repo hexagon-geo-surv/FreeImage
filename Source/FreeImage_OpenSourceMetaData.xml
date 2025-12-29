@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<openSourceMetaData>
+  <library name="FreeImage" spdx-license-id="MPL-1.0">
+    <collectData>
+      <legal>
+        <file file="Info/license-fi.txt"/>
+        
+        <!-- changelog -->
+        <file file="Info/Whatsnew.txt"/>
+        
+      </legal>
+
+      <sources>
+        <include relPath="."/>
+        <exclude relPath="FsJpegLib"/>
+      </sources>
+
+    </collectData>
+
+    <todo message="Update change log"/>
+  </library>
+</openSourceMetaData>

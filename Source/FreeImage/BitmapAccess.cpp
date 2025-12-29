@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // FreeImage implementation
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Detlev Vendt (detlev.vendt@brillit.de)
 // - Petr Supina (psup@centrum.cz)
 // - Carsten Klein (c.klein@datagis.com)
@@ -28,7 +28,7 @@
 #endif 
 
 #include <stdlib.h>
-#if defined(_WIN32) || defined(_WIN64) || defined(__MINGW32__)
+#if defined(_WIN32) || defined(_WIN32_WCE) || defined(_WIN64) || defined(__MINGW32__)
 #include <malloc.h>
 #endif // _WIN32 || _WIN64 || __MINGW32__
 
@@ -50,7 +50,7 @@ typedef std::map<int, TAGMAP*> METADATAMAP;
 
 // helper for metadata iterator
 FI_STRUCT (METADATAHEADER) { 
-	long pos;		// current position when iterating the map
+	int pos;		// current position when iterating the map
 	TAGMAP *tagmap;	// pointer to the tag map
 };
 
@@ -84,7 +84,7 @@ FI_STRUCT (FREEIMAGEHEADER) {
 //  Memory allocation on a specified alignment boundary
 // ----------------------------------------------------------
 
-#if (defined(_WIN32) || defined(_WIN64)) && !defined(__MINGW32__)
+#if (defined(_WIN32) || defined(_WIN64)) && !(defined(__MINGW32__) || defined(_WIN32_WCE))
 
 void* FreeImage_Aligned_Malloc(size_t amount, size_t alignment) {
 	assert(alignment == FIBITMAP_ALIGNMENT);
@@ -128,13 +128,13 @@ void* FreeImage_Aligned_Malloc(size_t amount, size_t alignment) {
 	*/
 	void* mem_real = malloc(amount + 2 * alignment);
 	if(!mem_real) return NULL;
-	char* mem_align = (char*)((unsigned long)(2 * alignment - (unsigned long)mem_real % (unsigned long)alignment) + (unsigned long)mem_real);
-	*((long*)mem_align - 1) = (long)mem_real;
+	char* mem_align = (char*)((unsigned int)(2 * alignment - (unsigned int)mem_real % (unsigned int)alignment) + (unsigned int)mem_real);
+	*((int*)mem_align - 1) = (int)mem_real;
 	return mem_align;
 }
 
 void FreeImage_Aligned_Free(void* mem) {
-	free((void*)*((long*)mem - 1));
+	free((void*)*((int*)mem - 1));
 }
 
 #endif // _WIN32 || _WIN64
@@ -741,7 +741,7 @@ FreeImage_GetICCProfile(FIBITMAP *dib) {
 }
 
 FIICCPROFILE * DLL_CALLCONV
-FreeImage_CreateICCProfile(FIBITMAP *dib, void *data, long size) {
+FreeImage_CreateICCProfile(FIBITMAP *dib, void *data, int size) {
 	// clear the profile but preserve profile->flags
 	FreeImage_DestroyICCProfile(dib);
 	// create the new profile

@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // JPEG lossless transformations
 //
 // Design and implementation by
 // - Petr Pytelka (pyta@lightcomp.com)
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //

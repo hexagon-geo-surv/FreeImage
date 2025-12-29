@@ -1,4 +1,4 @@
-/* FreeImage libtiff config */
+﻿/* FreeImage libtiff config */
 
 #ifndef _TIFFCONF_
 #define _TIFFCONF_
@@ -89,7 +89,9 @@
 #define HAVE_DLFCN_H 1
 
 /* Define to 1 if you have the <fcntl.h> header file. */
+#ifndef UNDER_CE
 #define HAVE_FCNTL_H 1
+#endif // UNDER_CE
 
 /* Define to 1 if you have the `floor' function. */
 #define HAVE_FLOOR 1
@@ -248,12 +250,28 @@
   #endif // _MSC_VER
 #endif // __cplusplus
 
+#ifdef UNDER_CE
+#define O_RDONLY        0x0000
+#define O_WRONLY        0x0001
+#define O_RDWR          0x0002
+#define O_APPEND        0x0008
+#define O_CREAT         0x0100
+#define O_TRUNC         0x0200
+#define O_EXCL          0x0400
+#define O_TEXT          0x4000
+#define O_BINARY        0x8000
+#define O_RAW           O_BINARY
+/*#define O_TEMPORARY     _O_TEMPORARY
+#define O_NOINHERIT     _O_NOINHERIT
+#define O_SEQUENTIAL    _O_SEQUENTIAL
+#define O_RANDOM        _O_RANDOM*/
+#else
 #ifdef _MSC_VER 
 #define lfind _lfind
 /* Define to 1 if you have the <search.h> header file. */
 #define HAVE_SEARCH_H 1
 #endif // _MSC_VER
-
+#endif // UNDER_CE
 
 /* Define to `long' if <sys/types.h> does not define. */
 /* #undef off_t */

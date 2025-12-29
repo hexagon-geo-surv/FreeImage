@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // Deprecation Manager
 //
 // Design and implementation by
@@ -38,20 +38,28 @@ DeprecationMgr::DeprecationMgr() {
 DeprecationMgr::~DeprecationMgr() {
 #ifdef _WIN32
 	if (!m_functions.empty()) {
-		OutputDebugString( "*************************************************************************************\n" );
-		OutputDebugString( "This is a warning, because you use one or more deprecated functions.\nContinuing to use these functions might eventually render your program uncompilable.\nThe following functions are deprecated:\n\n" );
+
+        OutputDebugString( L"*************************************************************************************\n" );
+		OutputDebugString( L"This is a warning, because you use one or more deprecated functions.\nContinuing to use these functions might eventually render your program uncompilable.\nThe following functions are deprecated:\n\n" );
 
 		for (std::map<const char *, DeprecatedFunction>::iterator i = m_functions.begin(); i != m_functions.end(); ++i) {
 			DeprecatedFunction *function = &((*i).second);
 
 			char txt[255];
+#ifdef _WIN64
+            sprintf(txt, " * %s called from %I64d different places. Instead use %s.\n", function->old_function_name, function->called_from.size(), function->new_function_name);
+#else
+            sprintf(txt, " * %s called from %i different places. Instead use %s.\n", function->old_function_name, function->called_from.size(), function->new_function_name);
+#endif
 
-			sprintf(txt, " * %s called from %i different places. Instead use %s.\n", function->old_function_name,  function->called_from.size(), function->new_function_name);
-
-			OutputDebugString(txt);
+            wchar_t strTextW[255] = {0};
+            size_t szReturnValue;
+            mbstowcs_s(&szReturnValue, strTextW, 255 * sizeof(wchar_t), txt, _TRUNCATE);
+            OutputDebugString(strTextW);
+			//OutputDebugString(txt);
 		}
 
-		OutputDebugString( "*************************************************************************************\n" );
+		OutputDebugString( L"*************************************************************************************\n" );
 
 		m_functions.clear();
 	}

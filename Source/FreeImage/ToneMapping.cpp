@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // Tone mapping operators
 //
 // Design and implementation by
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //

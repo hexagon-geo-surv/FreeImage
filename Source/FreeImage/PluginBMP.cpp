@@ -1,11 +1,11 @@
-// ==========================================================
+﻿// ==========================================================
 // BMP Loader and Writer
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
 // - Markus Loibl (markus.loibl@epost.de)
 // - Martin Weber (martweb@gmx.net)
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Michal Novotny (michal@etc.cz)
 //
 // This file is part of FreeImage 3
@@ -35,10 +35,17 @@ static const BYTE RLE_ENDOFLINE   = 0;
 static const BYTE RLE_ENDOFBITMAP = 1;
 static const BYTE RLE_DELTA       = 2;
 
+#ifdef _WIN32_WCE
+//#define BI_RGB        0L
+#define BI_RLE8       1L
+#define BI_RLE4       2L
+#define BI_BITFIELDS  3L
+#else
 static const BYTE BI_RGB          = 0;
 static const BYTE BI_RLE8         = 1;
 static const BYTE BI_RLE4         = 2;
 static const BYTE BI_BITFIELDS    = 3;
+#endif //_WIN32_WCE
 
 // ----------------------------------------------------------
 
@@ -48,6 +55,7 @@ static const BYTE BI_BITFIELDS    = 3;
 #pragma pack(1)
 #endif
 
+#ifndef _WIN32_WCE
 typedef struct tagBITMAPCOREHEADER {
   DWORD   bcSize;
   WORD    bcWidth;
@@ -55,6 +63,7 @@ typedef struct tagBITMAPCOREHEADER {
   WORD    bcPlanes;
   WORD    bcBitCnt;
 } BITMAPCOREHEADER, *PBITMAPCOREHEADER; 
+#endif // _WIN32_WCE
 
 typedef struct tagBITMAPINFOOS2_1X_HEADER {
   DWORD  biSize;
@@ -64,6 +73,7 @@ typedef struct tagBITMAPINFOOS2_1X_HEADER {
   WORD   biBitCount;
 } BITMAPINFOOS2_1X_HEADER, *PBITMAPINFOOS2_1X_HEADER; 
 
+#ifndef _WIN32_WCE
 typedef struct tagBITMAPFILEHEADER {
   WORD    bfType; 
   DWORD   bfSize;
@@ -71,6 +81,7 @@ typedef struct tagBITMAPFILEHEADER {
   WORD    bfReserved2;
   DWORD   bfOffBits; 
 } BITMAPFILEHEADER, *PBITMAPFILEHEADER;
+#endif // _WIN32_WCE
 
 #ifdef _WIN32
 #pragma pack(pop)
@@ -148,11 +159,11 @@ LoadPixelData(FreeImageIO *io, fi_handle handle, FIBITMAP *dib, int height, int 
 	// Load pixel data
 	// NB: height can be < 0 for BMP data
 	if (height > 0) {
-		io->read_proc((void *)FreeImage_GetBits(dib), height * pitch, 1, handle);
+		(void)io->read_proc((void *)FreeImage_GetBits(dib), height * pitch, 1, handle);
 	} else {
 		int positiveHeight = abs(height);
 		for (int c = 0; c < positiveHeight; ++c) {
-			io->read_proc((void *)FreeImage_GetScanLine(dib, positiveHeight - c - 1), pitch, 1, handle);
+			(void)io->read_proc((void *)FreeImage_GetScanLine(dib, positiveHeight - c - 1), pitch, 1, handle);
 		}
 	}
 
@@ -319,7 +330,7 @@ LoadPixelDataRLE4(FreeImageIO *io, fi_handle handle, int width, int height, FIBI
 		return TRUE;
 
 	} catch(int) {
-		if(pixels) free(pixels);
+		if(pixels) free(pixels); //lint !e449 Pointer variable previously deallocated
 		return FALSE;
 	}
 }
@@ -451,7 +462,7 @@ LoadWindowsBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bit
 
 		BITMAPINFOHEADER bih;
 
-		io->read_proc(&bih, sizeof(BITMAPINFOHEADER), 1, handle);
+		(void)io->read_proc(&bih, sizeof(BITMAPINFOHEADER), 1, handle);
 #ifdef FREEIMAGE_BIGENDIAN
 		SwapInfoHeader(&bih);
 #endif
@@ -486,7 +497,7 @@ LoadWindowsBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bit
 				
 				// load the palette
 
-				io->read_proc(FreeImage_GetPalette(dib), used_colors * sizeof(RGBQUAD), 1, handle);
+				(void)io->read_proc(FreeImage_GetPalette(dib), used_colors * sizeof(RGBQUAD), 1, handle);
 #if FREEIMAGE_COLORORDER == FREEIMAGE_COLORORDER_RGB
 				RGBQUAD *pal = FreeImage_GetPalette(dib);
 				for(int i = 0; i < used_colors; i++) {
@@ -503,7 +514,7 @@ LoadWindowsBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bit
 				// this is needed because sometimes the palette is larger than the entries it contains predicts
 
 				if (bitmap_bits_offset > (sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER) + (used_colors * sizeof(RGBQUAD))))
-					io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
+					(void)io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
 				
 				// read the pixel data
 
@@ -539,7 +550,7 @@ LoadWindowsBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bit
 				if (bih.biCompression == BI_BITFIELDS) {
 					DWORD bitfields[3];
 
-					io->read_proc(bitfields, 3 * sizeof(DWORD), 1, handle);
+					(void)io->read_proc(bitfields, 3 * sizeof(DWORD), 1, handle);
 
 					dib = FreeImage_AllocateHeader(header_only, width, height, bit_count, bitfields[0], bitfields[1], bitfields[2]);
 				} else {
@@ -564,7 +575,7 @@ LoadWindowsBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bit
 
 				return dib;
 			}
-			break; // 16-bit
+			break; //lint !e527 Unreachable code
 
 			case 24 :
 			case 32 :
@@ -572,7 +583,7 @@ LoadWindowsBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bit
 				if (bih.biCompression == BI_BITFIELDS) {
 					DWORD bitfields[3];
 
-					io->read_proc(bitfields, 3 * sizeof(DWORD), 1, handle);
+					(void)io->read_proc(bitfields, 3 * sizeof(DWORD), 1, handle);
 
 					dib = FreeImage_AllocateHeader(header_only, width, height, bit_count, bitfields[0], bitfields[1], bitfields[2]);
 				} else {
@@ -600,9 +611,9 @@ LoadWindowsBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bit
 				// A 24 or 32 bit DIB may contain a palette for faster color reduction
 
 				if (FreeImage_GetColorsUsed(dib) > 0) {
-				    io->seek_proc(handle, FreeImage_GetColorsUsed(dib) * sizeof(RGBQUAD), SEEK_CUR);
+				    (void)io->seek_proc(handle, FreeImage_GetColorsUsed(dib) * sizeof(RGBQUAD), SEEK_CUR);
 				} else if ((bih.biCompression != BI_BITFIELDS) && (bitmap_bits_offset > sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER))) {
-					io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
+					(void)io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
 				}
 
 				// read in the bitmap bits
@@ -615,7 +626,7 @@ LoadWindowsBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bit
 
 				return dib;
 			}
-			break; // 24-, 32-bit
+			break; //lint !e527 Unreachable code
 		}
 	} catch(const char *message) {
 		if(dib) {
@@ -642,7 +653,7 @@ LoadOS22XBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bits_
 
 		BITMAPINFOHEADER bih;
 
-		io->read_proc(&bih, sizeof(BITMAPINFOHEADER), 1, handle);
+		(void)io->read_proc(&bih, sizeof(BITMAPINFOHEADER), 1, handle);
 #ifdef FREEIMAGE_BIGENDIAN
 		SwapInfoHeader(&bih);
 #endif
@@ -678,14 +689,14 @@ LoadOS22XBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bits_
 				
 				// load the palette
 
-				io->seek_proc(handle, sizeof(BITMAPFILEHEADER) + bih.biSize, SEEK_SET);
+				(void)io->seek_proc(handle, sizeof(BITMAPFILEHEADER) + bih.biSize, SEEK_SET);
 
 				RGBQUAD *pal = FreeImage_GetPalette(dib);
 
 				for (int count = 0; count < used_colors; count++) {
 					FILE_BGR bgr;
 
-					io->read_proc(&bgr, sizeof(FILE_BGR), 1, handle);
+					(void)io->read_proc(&bgr, sizeof(FILE_BGR), 1, handle);
 					
 					pal[count].rgbRed	= bgr.r;
 					pal[count].rgbGreen = bgr.g;
@@ -701,7 +712,7 @@ LoadOS22XBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bits_
 				// this is needed because sometimes the palette is larger than the entries it contains predicts
 
 				if (bitmap_bits_offset > (sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER) + (used_colors * 3)))
-					io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
+					(void)io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
 
 				// read the pixel data
 
@@ -737,7 +748,7 @@ LoadOS22XBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bits_
 				if (bih.biCompression == 3) {
 					DWORD bitfields[3];
 
-					io->read_proc(bitfields, 3 * sizeof(DWORD), 1, handle);
+					(void)io->read_proc(bitfields, 3 * sizeof(DWORD), 1, handle);
 
 					dib = FreeImage_AllocateHeader(header_only, width, height, bit_count, bitfields[0], bitfields[1], bitfields[2]);
 				} else {
@@ -758,7 +769,7 @@ LoadOS22XBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bits_
 				}
 
 				if (bitmap_bits_offset > (sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER) + (used_colors * 3))) {
-					io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
+					(void)io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
 				}
 
 				// load pixel data and swap as needed if OS is Big Endian
@@ -793,7 +804,7 @@ LoadOS22XBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bits_
 				// A 24 or 32 bit DIB may contain a palette for faster color reduction
 
 				if (bitmap_bits_offset > (sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER) + (used_colors * 3)))
-					io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
+					(void)io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
 				
 				// read in the bitmap bits
 				// load pixel data and swap as needed if OS is Big Endian
@@ -827,7 +838,7 @@ LoadOS21XBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bits_
 
 		BITMAPINFOOS2_1X_HEADER bios2_1x;
 
-		io->read_proc(&bios2_1x, sizeof(BITMAPINFOOS2_1X_HEADER), 1, handle);
+		(void)io->read_proc(&bios2_1x, sizeof(BITMAPINFOOS2_1X_HEADER), 1, handle);
 #ifdef FREEIMAGE_BIGENDIAN
 		SwapOS21XHeader(&bios2_1x);
 #endif
@@ -865,7 +876,7 @@ LoadOS21XBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bits_
 				for (int count = 0; count < used_colors; count++) {
 					FILE_BGR bgr;
 
-					io->read_proc(&bgr, sizeof(FILE_BGR), 1, handle);
+					(void)io->read_proc(&bgr, sizeof(FILE_BGR), 1, handle);
 					
 					pal[count].rgbRed	= bgr.r;
 					pal[count].rgbGreen = bgr.g;
@@ -880,7 +891,7 @@ LoadOS21XBMP(FreeImageIO *io, fi_handle handle, int flags, unsigned bitmap_bits_
 				// Skip over the optional palette 
 				// A 24 or 32 bit DIB may contain a palette for faster color reduction
 
-				io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
+				(void)io->seek_proc(handle, bitmap_bits_offset, SEEK_SET);
 				
 				// read the pixel data
 
@@ -993,7 +1004,7 @@ Validate(FreeImageIO *io, fi_handle handle) {
 	BYTE bmp_signature2[] = { 0x42, 0x41 };
 	BYTE signature[2] = { 0, 0 };
 
-	io->read_proc(signature, 1, sizeof(bmp_signature1), handle);
+	(void)io->read_proc(signature, 1, sizeof(bmp_signature1), handle);
 
 	if (memcmp(bmp_signature1, signature, sizeof(bmp_signature1)) == 0)
 		return TRUE;
@@ -1037,35 +1048,35 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 
 		// we use this offset value to make seemingly absolute seeks relative in the file
 		
-		long offset_in_file = io->tell_proc(handle);
+		int offset_in_file = io->tell_proc(handle);
 
 		// read the magic
 
-		io->read_proc(&magic, sizeof(magic), 1, handle);
+		(void)io->read_proc(&magic, sizeof(magic), 1, handle); //lint !e545 Suspicious use of &
 
 		// compare the magic with the number we know
 
 		// somebody put a comment here explaining the purpose of this loop
-		while (memcmp(&magic, "BA", 2) == 0) {
-			io->read_proc(&bitmapfileheader.bfSize, sizeof(DWORD), 1, handle);
-			io->read_proc(&bitmapfileheader.bfReserved1, sizeof(WORD), 1, handle);
-			io->read_proc(&bitmapfileheader.bfReserved2, sizeof(WORD), 1, handle);
-			io->read_proc(&bitmapfileheader.bfOffBits, sizeof(DWORD), 1, handle);
-			io->read_proc(&magic, sizeof(magic), 1, handle);
+		while (memcmp(&magic, "BA", 2) == 0) { //lint !e545 Suspicious use of &
+			(void)io->read_proc(&bitmapfileheader.bfSize, sizeof(DWORD), 1, handle);
+			(void)io->read_proc(&bitmapfileheader.bfReserved1, sizeof(WORD), 1, handle);
+			(void)io->read_proc(&bitmapfileheader.bfReserved2, sizeof(WORD), 1, handle);
+			(void)io->read_proc(&bitmapfileheader.bfOffBits, sizeof(DWORD), 1, handle);
+			(void)io->read_proc(&magic, sizeof(magic), 1, handle); //lint !e545 Suspicious use of &
 		}
 
 		// read the fileheader
 
-		io->seek_proc(handle, 0 - sizeof(magic), SEEK_CUR);
-		io->read_proc(&bitmapfileheader, sizeof(BITMAPFILEHEADER), 1, handle);
+		(void)io->seek_proc(handle, 0 - (int)sizeof(magic), SEEK_CUR);
+		(void)io->read_proc(&bitmapfileheader, sizeof(BITMAPFILEHEADER), 1, handle);
 #ifdef FREEIMAGE_BIGENDIAN
 		SwapFileHeader(&bitmapfileheader);
 #endif
 
 		// read the first byte of the infoheader
 
-		io->read_proc(&type, sizeof(DWORD), 1, handle);
-		io->seek_proc(handle, 0 - sizeof(DWORD), SEEK_CUR);
+		(void)io->read_proc(&type, sizeof(DWORD), 1, handle);
+		(void)io->seek_proc(handle, 0 - (int)sizeof(DWORD), SEEK_CUR);
 #ifdef FREEIMAGE_BIGENDIAN
 		SwapLong(&type);
 #endif
@@ -1126,7 +1137,7 @@ RLEEncodeLine(BYTE *target, BYTE *source, int size) {
 
 					case RLE_DELTA :
 						target[target_pos++] = 1;
-						target[target_pos++] = buffer[0];
+						target[target_pos++] = buffer[0]; //lint !e530 Symbol 'buffer' not initialized
 						target[target_pos++] = 1;
 						target[target_pos++] = buffer[1];
 						break;
@@ -1336,8 +1347,8 @@ Save(FreeImageIO *io, FIBITMAP *dib, fi_handle handle, int page, int flags, void
 				}
 			}
 
-			buffer[0] = RLE_COMMAND;
-			buffer[1] = RLE_ENDOFBITMAP;
+			buffer[0] = RLE_COMMAND; //lint !e613 Possible use of null pointer
+			buffer[1] = RLE_ENDOFBITMAP; //lint !e613 Possible use of null pointer
 
 			if (io->write_proc(buffer, 2, 1, handle) != 1) {
 				free(buffer);
@@ -1435,4 +1446,5 @@ InitBMP(Plugin *plugin, int format_id) {
 	plugin->supports_export_type_proc = SupportsExportType;
 	plugin->supports_icc_profiles_proc = NULL;	// not implemented yet;
 	plugin->supports_no_pixels_proc = SupportsNoPixels;
+    plugin->deinit_proc = NULL;
 }

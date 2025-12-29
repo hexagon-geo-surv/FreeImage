@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // Tone mapping operator (Fattal, 2002)
 //
 // Design and implementation by
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -182,7 +182,7 @@ static FIBITMAP* GradientLevel(FIBITMAP *H, float *avgGrad, int k) {
 				float gx = (src_pixel[y*pitch+e] - src_pixel[y*pitch+w]) / divider; // [Hk(x+1, y) - Hk(x-1, y)] / 2**(k+1)
 				float gy = (src_pixel[s*pitch+x] - src_pixel[n*pitch+x]) / divider; // [Hk(x, y+1) - Hk(x, y-1)] / 2**(k+1)
 				// gradient
-				dst_pixel[x] = sqrt(gx*gx + gy*gy);
+				dst_pixel[x] = static_cast<float>(sqrt(gx*gx + gy*gy));
 				// average gradient
 				average += dst_pixel[x];
 			}
@@ -448,7 +448,7 @@ static FIBITMAP* LogLuminance(FIBITMAP *Y) {
 			float *pixel = (float*)bits;
 			for(x = 0; x < width; x++) {
 				const float value = (pixel[x] - minLum) * scale;
-				pixel[x] = log(value + EPSILON);
+				pixel[x] = static_cast<float>(log(value + EPSILON));
 			}
 			// next line
 			bits += pitch;
@@ -476,7 +476,7 @@ static void ExpLuminance(FIBITMAP *Y) {
 	for(y = 0; y < height; y++) {
 		float *pixel = (float*)bits;
 		for(x = 0; x < width; x++) {
-			pixel[x] = exp(pixel[x]) - EPSILON;
+			pixel[x] = static_cast<float>(exp(pixel[x]) - EPSILON);
 		}
 		bits += pitch;
 	}
@@ -656,7 +656,7 @@ FreeImage_TmoFattal02(FIBITMAP *dib, double color_saturation, double attenuation
 			float *color = (float*)bits;
 			for(x = 0; x < width; x++) {
 				for(int c = 0; c < 3; c++) {
-					*color = (Lin[x] > 0) ? pow(*color/Lin[x], s) * Lout[x] : 0;
+					*color = static_cast<float>( (Lin[x] > 0) ? pow(*color/Lin[x], s) * Lout[x] : 0);
 					color++;
 				}
 			}

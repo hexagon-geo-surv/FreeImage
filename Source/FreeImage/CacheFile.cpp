@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // Multi-Page functions
 //
 // Design and implementation by
@@ -76,8 +76,9 @@ CacheFile::close() {
 		fclose(m_file);
 
 		// delete the file
-
+#ifndef UNDER_CE
 		remove(m_filename.c_str());
+#endif // UNDER_CE
 	}
 }
 

@@ -1,4 +1,4 @@
-
+﻿
 /* pngconf.h - machine configurable file for libpng
  *
  * libpng version 1.4.3 - June 26, 2010
@@ -333,7 +333,12 @@
 
 /* Enough people need this for various reasons to include it here */
 #if !defined(MACOS) && !defined(RISCOS)
-#  include <sys/types.h>
+#ifdef UNDER_CE
+#include<windows.h>
+#include<types.h>
+#else
+#  include <sys/types.h>    /* for off_t */
+#endif // UNDER_CE
 #endif
 
 /* PNG_SETJMP_NOT_SUPPORTED and PNG_NO_SETJMP_SUPPORTED are deprecated. */
@@ -1412,7 +1417,7 @@ typedef char            FAR * FAR * FAR * png_charppp;
 
 /* memory model/platform independent fns */
 #ifndef PNG_ABORT
-#  ifdef _WINDOWS_
+#  if (defined (_WINDOWS_) || defined (UNDER_CE))
 #     define PNG_ABORT() ExitProcess(0)
 #  else
 #     define PNG_ABORT() abort()

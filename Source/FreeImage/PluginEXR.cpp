@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // EXR Loader and writer
 //
 // Design and implementation by 
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Mihail Naydenov (mnaydenov@users.sourceforge.net)
 //
 // This file is part of FreeImage 3
@@ -185,7 +185,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 		BOOL header_only = (flags & FIF_LOAD_NOPIXELS) == FIF_LOAD_NOPIXELS;
 
 		// save the stream starting point
-		long stream_start = io->tell_proc(handle);
+		int stream_start = io->tell_proc(handle);
 
 		// wrap the FreeImage IO stream
 		C_IStream istream(io, handle);

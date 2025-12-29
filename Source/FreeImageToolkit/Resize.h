@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // Upsampling / downsampling classes
 //
 // Design and implementation by
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Detlev Vendt (detlev.vendt@brillit.de)
 //
 // This file is part of FreeImage 3

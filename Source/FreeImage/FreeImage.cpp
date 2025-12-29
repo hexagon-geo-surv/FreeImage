@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // FreeImage implementation
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Karl-Heinz Bussian (khbussian@moss.de)
 //
 // This file is part of FreeImage 3
@@ -95,7 +95,7 @@ FreeImage_GetCopyrightMessage() {
 BOOL DLL_CALLCONV
 FreeImage_IsLittleEndian() {
 	union {
-		long i;
+		int i;
 		char c[4];
 	} u;
 	u.i = 1;

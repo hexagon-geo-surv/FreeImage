@@ -1,4 +1,4 @@
-// ==========================================================
+ï»¿// ==========================================================
 // JPEG Loader and writer
 // Based on code developed by The Independent JPEG Group
 //
@@ -7,7 +7,7 @@
 // - Jan L. Nauta (jln@magentammt.com)
 // - Markus Loibl (markus.loibl@epost.de)
 // - Karl-Heinz Bussian (khbussian@moss.de)
-// - Hervé Drolon (drolon@infonie.fr)
+// - HervÃ© Drolon (drolon@infonie.fr)
 // - Jascha Wetzel (jascha@mainia.de)
 //
 // This file is part of FreeImage 3
@@ -279,7 +279,7 @@ fill_input_buffer (j_decompress_ptr cinfo) {
 	A zero or negative skip count should be treated as a no-op.
 */
 METHODDEF(void)
-skip_input_data (j_decompress_ptr cinfo, long num_bytes) {
+skip_input_data (j_decompress_ptr cinfo, int num_bytes) {
 	freeimage_src_ptr src = (freeimage_src_ptr) cinfo->src;
 
 	/* Just a dumb implementation for now.  Could use fseek() except
@@ -288,8 +288,8 @@ skip_input_data (j_decompress_ptr cinfo, long num_bytes) {
 	*/
 
 	if (num_bytes > 0) {
-		while (num_bytes > (long) src->pub.bytes_in_buffer) {
-		  num_bytes -= (long) src->pub.bytes_in_buffer;
+		while (num_bytes > (int) src->pub.bytes_in_buffer) {
+		  num_bytes -= (int) src->pub.bytes_in_buffer;
 
 		  (void) fill_input_buffer(cinfo);
 
@@ -705,8 +705,8 @@ jpeg_write_comment(j_compress_ptr cinfo, FIBITMAP *dib) {
 		const char *tag_value = (char*)FreeImage_GetTagValue(tag);
 
 		if(NULL != tag_value) {
-			for(long i = 0; i < (long)strlen(tag_value); i+= MAX_BYTES_IN_MARKER) {
-				jpeg_write_marker(cinfo, JPEG_COM, (BYTE*)tag_value + i, MIN((long)strlen(tag_value + i), MAX_BYTES_IN_MARKER));
+			for(int i = 0; i < (int)strlen(tag_value); i+= MAX_BYTES_IN_MARKER) {
+				jpeg_write_marker(cinfo, JPEG_COM, (BYTE*)tag_value + i, MIN((int)strlen(tag_value + i), MAX_BYTES_IN_MARKER));
 			}
 			return TRUE;
 		}
@@ -731,8 +731,8 @@ jpeg_write_icc_profile(j_compress_ptr cinfo, FIBITMAP *dib) {
 		if(profile == NULL) return FALSE;
 		memcpy(profile, icc_signature, 12);
 
-		for(long i = 0; i < (long)iccProfile->size; i += MAX_DATA_BYTES_IN_MARKER) {
-			unsigned length = MIN((long)(iccProfile->size - i), MAX_DATA_BYTES_IN_MARKER);
+		for(int i = 0; i < (int)iccProfile->size; i += MAX_DATA_BYTES_IN_MARKER) {
+			unsigned length = MIN((int)(iccProfile->size - i), MAX_DATA_BYTES_IN_MARKER);
 			// sequence number
 			profile[12] = (BYTE) ((i / MAX_DATA_BYTES_IN_MARKER) + 1);
 			// number of markers
@@ -767,8 +767,8 @@ jpeg_write_iptc_profile(j_compress_ptr cinfo, FIBITMAP *dib) {
 		if(write_iptc_profile(dib, &profile, &profile_size)) {
 
 			// write the profile
-			for(long i = 0; i < (long)profile_size; i += 65517L) {
-				unsigned length = MIN((long)profile_size - i, 65517L);
+			for(int i = 0; i < (int)profile_size; i += 65517L) {
+				unsigned length = MIN((int)profile_size - i, 65517L);
 				unsigned roundup = length & 0x01;	// needed for Photoshop
 				BYTE *iptc_profile = (BYTE*)malloc(length + roundup + tag_length);
 				if(iptc_profile == NULL) break;
@@ -823,7 +823,7 @@ jpeg_write_xmp_profile(j_compress_ptr cinfo, FIBITMAP *dib) {
 			memcpy(profile, xmp_signature, xmp_header_size);
 
 			for(DWORD i = 0; i < tag_length; i += 65504L) {
-				unsigned length = MIN((long)(tag_length - i), 65504L);
+				unsigned length = MIN((int)(tag_length - i), 65504L);
 				
 				memcpy(profile + xmp_header_size, tag_value + i, length);
 				jpeg_write_marker(cinfo, EXIF_MARKER, profile, (length + xmp_header_size));
@@ -866,7 +866,7 @@ jpeg_write_exif_profile_raw(j_compress_ptr cinfo, FIBITMAP *dib) {
 			if(profile == NULL) return FALSE;
 
 			for(DWORD i = 0; i < tag_length; i += 65504L) {
-				unsigned length = MIN((long)(tag_length - i), 65504L);
+				unsigned length = MIN((int)(tag_length - i), 65504L);
 				
 				memcpy(profile, tag_value + i, length);
 				jpeg_write_marker(cinfo, EXIF_MARKER, profile, length);
@@ -954,12 +954,12 @@ rotate_exif(FIBITMAP **dib) {
 			if(FreeImage_GetTagID(tag) == TAG_ORIENTATION) {
 				unsigned short orientation = *((unsigned short *)FreeImage_GetTagValue(tag));
 				switch (orientation) {
-					case 1:		// "top, left side" => 0°
+					case 1:		// "top, left side" => 0Â°
 						break;
 					case 2:		// "top, right side" => flip left-right
 						FreeImage_FlipHorizontal(*dib);
 						break;
-					case 3:		// "bottom, right side"; => -180°
+					case 3:		// "bottom, right side"; => -180Â°
 						rotated = FreeImage_Rotate(*dib, 180);
 						FreeImage_Unload(*dib);
 						*dib = rotated;
@@ -967,24 +967,24 @@ rotate_exif(FIBITMAP **dib) {
 					case 4:		// "bottom, left side" => flip up-down
 						FreeImage_FlipVertical(*dib);
 						break;
-					case 5:		// "left side, top" => +90° + flip up-down
+					case 5:		// "left side, top" => +90Â° + flip up-down
 						rotated = FreeImage_Rotate(*dib, 90);
 						FreeImage_Unload(*dib);
 						*dib = rotated;
 						FreeImage_FlipVertical(*dib);
 						break;
-					case 6:		// "right side, top" => -90°
+					case 6:		// "right side, top" => -90Â°
 						rotated = FreeImage_Rotate(*dib, -90);
 						FreeImage_Unload(*dib);
 						*dib = rotated;
 						break;
-					case 7:		// "right side, bottom" => -90° + flip up-down
+					case 7:		// "right side, bottom" => -90Â° + flip up-down
 						rotated = FreeImage_Rotate(*dib, -90);
 						FreeImage_Unload(*dib);
 						*dib = rotated;
 						FreeImage_FlipVertical(*dib);
 						break;
-					case 8:		// "left side, bottom" => +90°
+					case 8:		// "left side, bottom" => +90Â°
 						rotated = FreeImage_Rotate(*dib, 90);
 						FreeImage_Unload(*dib);
 						*dib = rotated;

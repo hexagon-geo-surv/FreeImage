@@ -1,10 +1,10 @@
-// ==========================================================
+ï»¿// ==========================================================
 // Bitmap rotation using B-Splines
 //
 // Design and implementation by
-// - Philippe Thévenaz (philippe.thevenaz@epfl.ch)
+// - Philippe ThÃ©venaz (philippe.thevenaz@epfl.ch)
 // Adaptation for FreeImage by
-// - Hervé Drolon (drolon@infonie.fr)
+// - HervÃ© Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -25,7 +25,7 @@
 ==========================================================
 This code was taken and adapted from the following reference : 
 
-[1] Philippe Thévenaz, Spline interpolation, a C source code 
+[1] Philippe ThÃ©venaz, Spline interpolation, a C source code 
 implementation. http://bigwww.epfl.ch/thevenaz/
 
 It implements ideas described in the following papers : 
@@ -58,17 +58,17 @@ IEEE Transactions on Signal Processing, vol. 41, no. 2, pp. 834-848, February 19
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Prototypes definition
 
-static void ConvertToInterpolationCoefficients(double *c, long DataLength, double *z, long NbPoles,	double Tolerance);
-static double InitialCausalCoefficient(double *c, long DataLength, double z, double Tolerance);
-static void GetColumn(double *Image, long Width, long x, double *Line, long Height);
-static void	GetRow(double *Image, long y, double *Line, long Width);
-static double InitialAntiCausalCoefficient(double *c, long DataLength, double z);
-static void	PutColumn(double *Image, long Width, long x, double *Line, long Height);
-static void	PutRow(double *Image, long y, double *Line, long Width);
-static bool SamplesToCoefficients(double *Image, long Width, long Height, long spline_degree);
-static double InterpolatedValue(double *Bcoeff, long Width, long Height, double x, double y, long spline_degree);
+static void ConvertToInterpolationCoefficients(double *c, int DataLength, double *z, int NbPoles,	double Tolerance);
+static double InitialCausalCoefficient(double *c, int DataLength, double z, double Tolerance);
+static void GetColumn(double *Image, int Width, int x, double *Line, int Height);
+static void	GetRow(double *Image, int y, double *Line, int Width);
+static double InitialAntiCausalCoefficient(double *c, int DataLength, double z);
+static void	PutColumn(double *Image, int Width, int x, double *Line, int Height);
+static void	PutRow(double *Image, int y, double *Line, int Width);
+static bool SamplesToCoefficients(double *Image, int Width, int Height, int spline_degree);
+static double InterpolatedValue(double *Bcoeff, int Width, int Height, double x, double y, int spline_degree);
 
-static FIBITMAP * Rotate8Bit(FIBITMAP *dib, double angle, double x_shift, double y_shift, double x_origin, double y_origin, long spline_degree, BOOL use_mask);
+static FIBITMAP * Rotate8Bit(FIBITMAP *dib, double angle, double x_shift, double y_shift, double x_origin, double y_origin, int spline_degree, BOOL use_mask);
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Coefficients routines
@@ -83,9 +83,9 @@ static FIBITMAP * Rotate8Bit(FIBITMAP *dib, double angle, double x_shift, double
  @param Tolerance Admissible relative error
 */
 static void 
-ConvertToInterpolationCoefficients(double *c, long DataLength, double *z, long NbPoles,	double Tolerance) {
+ConvertToInterpolationCoefficients(double *c, int DataLength, double *z, int NbPoles,	double Tolerance) {
 	double	Lambda = 1;
-	long	n, k;
+	int	n, k;
 
 	// special case required by mirror boundaries
 	if(DataLength == 1L) {
@@ -126,14 +126,14 @@ ConvertToInterpolationCoefficients(double *c, long DataLength, double *z, long N
  @return
 */
 static double 
-InitialCausalCoefficient(double	*c, long DataLength, double	z, double Tolerance) {
+InitialCausalCoefficient(double	*c, int DataLength, double	z, double Tolerance) {
 	double	Sum, zn, z2n, iz;
-	long	n, Horizon;
+	int	n, Horizon;
 
 	// this initialization corresponds to mirror boundaries 
 	Horizon = DataLength;
 	if(Tolerance > 0) {
-		Horizon = (long)ceil(log(Tolerance) / log(fabs(z)));
+		Horizon = (int)ceil(log(Tolerance) / log(fabs(z)));
 	}
 	if(Horizon < DataLength) {
 		// accelerated loop
@@ -171,8 +171,8 @@ InitialCausalCoefficient(double	*c, long DataLength, double	z, double Tolerance)
  @param Height Length of the line
 */
 static void 
-GetColumn(double *Image, long Width, long x, double *Line, long Height) {
-	long y;
+GetColumn(double *Image, int Width, int x, double *Line, int Height) {
+	int y;
 
 	Image = Image + x;
 	for(y = 0L; y < Height; y++) {
@@ -190,8 +190,8 @@ GetColumn(double *Image, long Width, long x, double *Line, long Height) {
  @param Width Length of the line
 */
 static void	
-GetRow(double *Image, long y, double *Line, long Width) {
-	long	x;
+GetRow(double *Image, int y, double *Line, int Width) {
+	int	x;
 
 	Image = Image + (y * Width);
 	for(x = 0L; x < Width; x++) {
@@ -208,7 +208,7 @@ GetRow(double *Image, long y, double *Line, long Width) {
  @return
 */
 static double 
-InitialAntiCausalCoefficient(double	*c, long DataLength, double	z) {
+InitialAntiCausalCoefficient(double	*c, int DataLength, double	z) {
 	// this initialization corresponds to mirror boundaries
 	return((z / (z * z - 1.0)) * (z * c[DataLength - 2L] + c[DataLength - 1L]));
 }
@@ -223,8 +223,8 @@ InitialAntiCausalCoefficient(double	*c, long DataLength, double	z) {
  @param Height Length of the line and height of the image
 */
 static void	
-PutColumn(double *Image, long Width, long x, double *Line, long Height) {
-	long	y;
+PutColumn(double *Image, int Width, int x, double *Line, int Height) {
+	int	y;
 
 	Image = Image + x;
 	for(y = 0L; y < Height; y++) {
@@ -242,8 +242,8 @@ PutColumn(double *Image, long Width, long x, double *Line, long Height) {
  @param Width length of the line and width of the image
 */
 static void	
-PutRow(double *Image, long y, double *Line, long Width) {
-	long	x;
+PutRow(double *Image, int y, double *Line, int Width) {
+	int	x;
 
 	Image = Image + (y * Width);
 	for(x = 0L; x < Width; x++) {
@@ -266,11 +266,11 @@ PutRow(double *Image, long y, double *Line, long Width) {
  @return Returns true if success, false otherwise
 */
 static bool	
-SamplesToCoefficients(double *Image, long Width, long Height, long spline_degree) {
+SamplesToCoefficients(double *Image, int Width, int Height, int spline_degree) {
 	double	*Line;
 	double	Pole[2];
-	long	NbPoles;
-	long	x, y;
+	int	NbPoles;
+	int	x, y;
 
 	// recover the poles from a lookup table
 	switch (spline_degree) {
@@ -349,27 +349,27 @@ The model degree can be 2 (quadratic), 3 (cubic), 4 (quartic), or 5 (quintic).
 sampled at the location (x, y)
 */
 static double 
-InterpolatedValue(double *Bcoeff, long Width, long Height, double x, double y, long spline_degree) {
+InterpolatedValue(double *Bcoeff, int Width, int Height, double x, double y, int spline_degree) {
 	double	*p;
 	double	xWeight[6], yWeight[6];
 	double	interpolated;
 	double	w, w2, w4, t, t0, t1;
-	long	xIndex[6], yIndex[6];
-	long	Width2 = 2L * Width - 2L, Height2 = 2L * Height - 2L;
-	long	i, j, k;
+	int	xIndex[6], yIndex[6];
+	int	Width2 = 2L * Width - 2L, Height2 = 2L * Height - 2L;
+	int	i, j, k;
 
 	// compute the interpolation indexes
 	if (spline_degree & 1L) {
-		i = (long)floor(x) - spline_degree / 2L;
-		j = (long)floor(y) - spline_degree / 2L;
+		i = (int)floor(x) - spline_degree / 2L;
+		j = (int)floor(y) - spline_degree / 2L;
 		for(k = 0; k <= spline_degree; k++) {
 			xIndex[k] = i++;
 			yIndex[k] = j++;
 		}
 	}
 	else {
-		i = (long)floor(x + 0.5) - spline_degree / 2L;
-		j = (long)floor(y + 0.5) - spline_degree / 2L;
+		i = (int)floor(x + 0.5) - spline_degree / 2L;
+		j = (int)floor(y + 0.5) - spline_degree / 2L;
 		for (k = 0; k <= spline_degree; k++) {
 			xIndex[k] = i++;
 			yIndex[k] = j++;
@@ -521,13 +521,13 @@ InterpolatedValue(double *Bcoeff, long Width, long Height, double x, double y, l
  @return Returns the translated & rotated dib if successful, returns NULL otherwise
 */
 static FIBITMAP * 
-Rotate8Bit(FIBITMAP *dib, double angle, double x_shift, double y_shift, double x_origin, double y_origin, long spline_degree, BOOL use_mask) {
+Rotate8Bit(FIBITMAP *dib, double angle, double x_shift, double y_shift, double x_origin, double y_origin, int spline_degree, BOOL use_mask) {
 	double	*ImageRasterArray;
 	double	p;
 	double	a11, a12, a21, a22;
 	double	x0, y0, x1, y1;
-	long	x, y;
-	long	spline;
+	int	x, y;
+	int	spline;
 	bool	bResult;
 
 	int bpp = FreeImage_GetBPP(dib);

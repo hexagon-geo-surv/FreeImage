@@ -1,4 +1,4 @@
-
+﻿
 /* pngpriv.h - private declarations for use inside libpng
  *
  * libpng version 1.4.3 - June 26, 2010

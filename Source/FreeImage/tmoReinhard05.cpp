@@ -1,8 +1,8 @@
-// ==========================================================
+ï»¿// ==========================================================
 // Tone mapping operator (Reinhard, 2005)
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - HervÃ© Drolon (drolon@infonie.fr)
 // - Mihail Naydenov (mnaydenov@users.sourceforge.net)
 //
 // This file is part of FreeImage 3
@@ -30,7 +30,7 @@
 // [1] Erik Reinhard and Kate Devlin, 'Dynamic Range Reduction Inspired by Photoreceptor Physiology', 
 //     IEEE Transactions on Visualization and Computer Graphics, 11(1), Jan/Feb 2005. 
 // [2] Erik Reinhard, 'Parameter estimation for photographic tone reproduction',
-//     Journal of Graphics Tools, vol. 7, no. 1, pp. 45–51, 2003.
+//     Journal of Graphics Tools, vol. 7, no. 1, pp. 45â€“51, 2003.
 // ----------------------------------------------------------
 
 /**
@@ -80,16 +80,16 @@ ToneMappingReinhard05(FIBITMAP *dib, FIBITMAP *Y, float f, float m, float a, flo
 
 	// get statistics about the data (but only if its really needed)
 
-	f = exp(-f);
+	f = static_cast<float>(exp(-f));
 	if((m == 0) || (a != 1) && (c != 1)) {
 		// avoid these calculations if its not needed after ...
 		LuminanceFromY(Y, &maxLum, &minLum, &Lav, &Llav);
-		k = (log(maxLum) - Llav) / (log(maxLum) - log(minLum));
+		k = static_cast<float>( (log(maxLum) - Llav) / (log(maxLum) - log(minLum)) );
 		if(k < 0) {
 			// pow(k, 1.4F) is undefined ...
 			// there's an ambiguity about the calculation of Llav between Reinhard papers and the various implementations  ...
 			// try another world adaptation luminance formula using instead 'worldLum = log(Llav)'
-			k = (log(maxLum) - log(Llav)) / (log(maxLum) - log(minLum));
+			k = static_cast<float>( (log(maxLum) - log(Llav)) / (log(maxLum) - log(minLum)) );
 			if(k < 0) m = 0.3F;
 		}
 	}
@@ -113,7 +113,7 @@ ToneMappingReinhard05(FIBITMAP *dib, FIBITMAP *Y, float f, float m, float a, flo
 			for(x = 0; x < width; x++) {
 				I_a = Y[x];	// luminance(x, y)
 				for (i = 0; i < 3; i++) {
-					*color /= ( *color + pow(f * I_a, m) );
+					*color /= static_cast<float>( ( *color + pow(f * I_a, m) ) );
 					
 					max_color = (*color > max_color) ? *color : max_color;
 					min_color = (*color < min_color) ? *color : min_color;
@@ -164,7 +164,7 @@ ToneMappingReinhard05(FIBITMAP *dib, FIBITMAP *Y, float f, float m, float a, flo
 					I_l = c * *color + (1-c) * L;
 					I_g = c * Cav[i] + (1-c) * Lav;
 					I_a = a * I_l + (1-a) * I_g;
-					*color /= ( *color + pow(f * I_a, m) );
+					*color /= static_cast<float>( ( *color + pow(f * I_a, m) ) );
 					
 					max_color = (*color > max_color) ? *color : max_color;
 					min_color = (*color < min_color) ? *color : min_color;

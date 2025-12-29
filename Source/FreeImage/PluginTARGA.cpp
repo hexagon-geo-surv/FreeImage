@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // TARGA Loader and Writer
 //
 // Design and implementation by
@@ -7,7 +7,7 @@
 // - Martin Weber (martweb@gmx.net)
 // - Machiel ten Brinke (brinkem@uni-one.nl)
 // - Peter Lemmens (peter.lemmens@planetinternet.be)
-// - Hervé Drolon (drolon@infonie.fr)
+// - HervÃ© Drolon (drolon@infonie.fr)
 // - Mihail Naydenov (mnaydenov@users.sourceforge.net)
 //
 // This file is part of FreeImage 3
@@ -134,8 +134,8 @@ public:
 			// 'count' bytes might span two cache bounds,
 			// SEEK back to add the remains of the current cache again into the new one
 
-			long read = long(_ptr - _begin);
-			long remaining = long(_size - read);
+			int read = int(_ptr - _begin);
+			int remaining = int(_size - read);
 
 			_io->seek_proc(_handle, -remaining, SEEK_CUR);
 
@@ -220,10 +220,10 @@ Validate(FreeImageIO *io, fi_handle handle) {
 	// tga_signature = "TRUEVISION-XFILE."
 	BYTE tga_signature[18] = { 84, 82, 85, 69, 86, 73, 83, 73, 79, 78, 45, 88, 70, 73, 76, 69, 46, 0 };
 	// get the start offset
-	long start_offset = io->tell_proc(handle);
+	int start_offset = io->tell_proc(handle);
 	// get the end-of-file
 	io->seek_proc(handle, 0, SEEK_END);
-	long eof = io->tell_proc(handle);
+	int eof = io->tell_proc(handle);
 	// read the signature
 
 	if (io->seek_proc(handle, start_offset + eof - 18, SEEK_SET) == 0) {
@@ -361,7 +361,7 @@ Generic RLE loader
 */
 template<int bPP>
 static
-void loadRLE(FIBITMAP* dib, int width, int height, FreeImageIO* io, fi_handle handle, long eof, BOOL as24bit) {
+void loadRLE(FIBITMAP* dib, int width, int height, FreeImageIO* io, fi_handle handle, int eof, BOOL as24bit) {
 	const int file_pixel_size = bPP/8;
 	const int pixel_size = as24bit ? 3 : file_pixel_size;
 
@@ -378,8 +378,8 @@ void loadRLE(FIBITMAP* dib, int width, int height, FreeImageIO* io, fi_handle ha
 	const BYTE* dib_end = FreeImage_GetScanLine(dib, height);//< one-past-end row
 
 	// Compute the rough size of a line...
-	long pixels_offset = io->tell_proc(handle);
-	long sz = ((eof - pixels_offset) / height);
+	int pixels_offset = io->tell_proc(handle);
+	int sz = ((eof - pixels_offset) / height);
 
 	// ...and allocate cache of this size (yields good results)
 	IOCache cache(io, handle, sz);
@@ -459,11 +459,11 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 		const BOOL header_only =  (flags & FIF_LOAD_NOPIXELS) == FIF_LOAD_NOPIXELS;
 		
 		// remember the start offset
-		long start_offset = io->tell_proc(handle);
+		int start_offset = io->tell_proc(handle);
 
 		// remember end-of-file (used for RLE cache)
 		io->seek_proc(handle, 0, SEEK_END);
-		long eof = io->tell_proc(handle);
+		int eof = io->tell_proc(handle);
 		io->seek_proc(handle, start_offset, SEEK_SET);
 
 		// read and process the bitmap's header

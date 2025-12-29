@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // Apple Macintosh QuickDraw/PICT Loader
 //
 // Design and implementation by
@@ -987,7 +987,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 		WORD rowBytes = 0;
 		BOOL isRegion = FALSE;
 		BOOL done = FALSE;
-		long currentPos = 0;
+		int currentPos = 0;
 
 		while ( !done ) {
 			WORD opcode = 0;
@@ -1156,7 +1156,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 			}
 			else if (opcode == 0x8200) {
 				// jpeg
-				long opLen = Read32( io, handle );
+				int opLen = Read32( io, handle );
 				BOOL found = FALSE;
 				int i = 0;
 				

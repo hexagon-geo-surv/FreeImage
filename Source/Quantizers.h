@@ -1,8 +1,8 @@
-// =============================================================
+﻿// =============================================================
 // Quantizer objects and functions
 //
 // Design and implementation by:
-// - Herv� Drolon <drolon@infonie.fr>
+// - Hervé Drolon <drolon@infonie.fr>
 //
 // This file is part of FreeImage 3
 //
@@ -203,7 +203,7 @@ protected:
 	void learn(int sampling_factor);
 
 	/// Get a pixel sample at position pos. Handle 4-byte boundary alignment.
-	void getSample(long pos, int *b, int *g, int *r);
+	void getSample(int pos, int *b, int *g, int *r);
 
 
 public:

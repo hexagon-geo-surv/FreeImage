@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // PNM (PPM, PGM, PBM) Loader and Writer
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //

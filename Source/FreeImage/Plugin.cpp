@@ -26,12 +26,18 @@
 #pragma warning (disable : 4786) // identifier was truncated to 'number' characters
 #endif
 
-#ifdef _WIN32
+#if  defined(_WIN32) || defined(_WIN32_WCE)
 #include <windows.h>
+#ifndef _WIN32_WCE
 #include <io.h>
+#endif // _WIN32_WCE
 #else
 #include <ctype.h>
 #endif // _WIN32
+
+#if defined(_WIN32_WCE)
+#include "leica-arch.h"
+#endif
 
 #include "FreeImage.h"
 #include "Utilities.h"
@@ -82,6 +88,18 @@ m_plugin_map(),
 m_node_count(0) {
 }
 
+void
+PluginList::Deinit() {
+
+    for (map<int, PluginNode *>::iterator i = m_plugin_map.begin(); i != m_plugin_map.end(); ++i) 
+    {
+        if( ((*i).second->m_plugin->deinit_proc) != NULL )
+        {
+            (*i).second->m_plugin->deinit_proc();
+        }
+    }
+}
+
 FREE_IMAGE_FORMAT
 PluginList::AddNode(FI_InitProc init_proc, void *instance, const char *format, const char *description, const char *extension, const char *regexpr) {
 	if (init_proc != NULL) {
@@ -104,7 +122,6 @@ PluginList::AddNode(FI_InitProc init_proc, void *instance, const char *format, c
 			the_format = plugin->format_proc();
 
 		// add the node if it wasn't there already
-
 		if (the_format != NULL) {
 			if (FindNodeFromFormat(the_format) == NULL) {
 				node->m_id = (int)m_plugin_map.size();
@@ -124,7 +141,6 @@ PluginList::AddNode(FI_InitProc init_proc, void *instance, const char *format, c
 		}
 
 		// something went wrong while allocating the plugin... cleanup
-
 		delete plugin;
 		delete node;
 	}
@@ -134,7 +150,7 @@ PluginList::AddNode(FI_InitProc init_proc, void *instance, const char *format, c
 
 PluginNode *
 PluginList::FindNodeFromFormat(const char *format) {
-	int count = 0;
+	int count = 0; //lint !e578 Declaration hides symbol std::count
 
 	for (map<int, PluginNode *>::iterator i = m_plugin_map.begin(); i != m_plugin_map.end(); ++i) {
 		const char *the_format = ((*i).second->m_format != NULL) ? (*i).second->m_format : (*i).second->m_plugin->format_proc();
@@ -146,11 +162,11 @@ PluginList::FindNodeFromFormat(const char *format) {
 	}
 
 	return NULL;
-}
+} //lint !e550 Symbol 'count' not accessed
 
 PluginNode *
 PluginList::FindNodeFromMime(const char *mime) {
-	int count = 0;
+	int count = 0; //lint !e578 Declaration hides symbol std::count
 
 	for (map<int, PluginNode *>::iterator i = m_plugin_map.begin(); i != m_plugin_map.end(); ++i) {
 		const char *the_mime = ((*i).second->m_plugin->mime_proc != NULL) ? (*i).second->m_plugin->mime_proc() : "";
@@ -162,7 +178,7 @@ PluginList::FindNodeFromMime(const char *mime) {
 	}
 
 	return NULL;
-}
+} //lint !e550 Symbol 'count' not accessed
 
 PluginNode *
 PluginList::FindNodeFromFIF(int node_id) {
@@ -188,7 +204,7 @@ PluginList::~PluginList() {
 	for (map<int, PluginNode *>::iterator i = m_plugin_map.begin(); i != m_plugin_map.end(); ++i) {
 #ifdef _WIN32
 		if ((*i).second->m_instance != NULL)
-			FreeLibrary((HINSTANCE)(*i).second->m_instance);
+			(void)FreeLibrary((HINSTANCE)(*i).second->m_instance);
 #endif
 		delete (*i).second->m_plugin;
 		delete ((*i).second);
@@ -221,61 +237,82 @@ FreeImage_Initialise(BOOL load_local_plugins_only) {
 			The order used to initialize internal plugins below MUST BE the same order 
 			as the one used to define the FREE_IMAGE_FORMAT enum. 
 			*/
-			s_plugins->AddNode(InitBMP);
-			s_plugins->AddNode(InitICO);
-			s_plugins->AddNode(InitJPEG);
-			s_plugins->AddNode(InitMNG, NULL, "JNG", "JPEG Network Graphics", "jng", "");
-			s_plugins->AddNode(InitKOALA);
-			s_plugins->AddNode(InitIFF);
-			s_plugins->AddNode(InitMNG);
-			s_plugins->AddNode(InitPNM, NULL, "PBM", "Portable Bitmap (ASCII)", "pbm", "^P1");
-			s_plugins->AddNode(InitPNM, NULL, "PBMRAW", "Portable Bitmap (RAW)", "pbm", "^P4");
-			s_plugins->AddNode(InitPCD);
-			s_plugins->AddNode(InitPCX);
-			s_plugins->AddNode(InitPNM, NULL, "PGM", "Portable Greymap (ASCII)", "pgm", "^P2");
-			s_plugins->AddNode(InitPNM, NULL, "PGMRAW", "Portable Greymap (RAW)", "pgm", "^P5");
-			s_plugins->AddNode(InitPNG);
-			s_plugins->AddNode(InitPNM, NULL, "PPM", "Portable Pixelmap (ASCII)", "ppm", "^P3");
-			s_plugins->AddNode(InitPNM, NULL, "PPMRAW", "Portable Pixelmap (RAW)", "ppm", "^P6");
-			s_plugins->AddNode(InitRAS);
-			s_plugins->AddNode(InitTARGA);
-			s_plugins->AddNode(InitTIFF);
-			s_plugins->AddNode(InitWBMP);
-			s_plugins->AddNode(InitPSD);
-			s_plugins->AddNode(InitCUT);
-			s_plugins->AddNode(InitXBM);
-			s_plugins->AddNode(InitXPM);
-			s_plugins->AddNode(InitDDS);
-	        s_plugins->AddNode(InitGIF);
-	        s_plugins->AddNode(InitHDR);
-			s_plugins->AddNode(InitG3);
-			s_plugins->AddNode(InitSGI);
-			s_plugins->AddNode(InitEXR);
-			s_plugins->AddNode(InitJ2K);
-			s_plugins->AddNode(InitJP2);
-			s_plugins->AddNode(InitPFM);
-			s_plugins->AddNode(InitPICT);
-			s_plugins->AddNode(InitRAW);
-			
-			// external plugin initialization
+
+#ifndef LEICA_REDUCED_PLUGINLIST
+			(void)s_plugins->AddNode(InitBMP);
+			(void)s_plugins->AddNode(InitICO);
+			(void)s_plugins->AddNode(InitJPEG);
+			(void)s_plugins->AddNode(InitMNG, NULL, "JNG", "JPEG Network Graphics", "jng", "");
+			(void)s_plugins->AddNode(InitKOALA);
+			(void)s_plugins->AddNode(InitIFF);
+			(void)s_plugins->AddNode(InitMNG);
+			(void)s_plugins->AddNode(InitPNM, NULL, "PBM", "Portable Bitmap (ASCII)", "pbm", "^P1");
+			(void)s_plugins->AddNode(InitPNM, NULL, "PBMRAW", "Portable Bitmap (RAW)", "pbm", "^P4");
+			(void)s_plugins->AddNode(InitPCD);
+			(void)s_plugins->AddNode(InitPCX);
+			(void)s_plugins->AddNode(InitPNM, NULL, "PGM", "Portable Greymap (ASCII)", "pgm", "^P2");
+			(void)s_plugins->AddNode(InitPNM, NULL, "PGMRAW", "Portable Greymap (RAW)", "pgm", "^P5");
+			(void)s_plugins->AddNode(InitPNG);
+			(void)s_plugins->AddNode(InitPNM, NULL, "PPM", "Portable Pixelmap (ASCII)", "ppm", "^P3");
+			(void)s_plugins->AddNode(InitPNM, NULL, "PPMRAW", "Portable Pixelmap (RAW)", "ppm", "^P6");
+			(void)s_plugins->AddNode(InitRAS);
+			(void)s_plugins->AddNode(InitTARGA);
+			(void)s_plugins->AddNode(InitTIFF);
+			(void)s_plugins->AddNode(InitWBMP);
+			(void)s_plugins->AddNode(InitPSD);
+			(void)s_plugins->AddNode(InitCUT);
+			(void)s_plugins->AddNode(InitXBM);
+			(void)s_plugins->AddNode(InitXPM);
+			(void)s_plugins->AddNode(InitDDS);
+	        (void)s_plugins->AddNode(InitGIF);
+	        (void)s_plugins->AddNode(InitHDR);
+			(void)s_plugins->AddNode(InitG3);
+			(void)s_plugins->AddNode(InitSGI);
+			(void)s_plugins->AddNode(InitEXR);
+			(void)s_plugins->AddNode(InitJ2K);
+			(void)s_plugins->AddNode(InitJP2);
+			(void)s_plugins->AddNode(InitPFM);
+			(void)s_plugins->AddNode(InitPICT);
+			(void)s_plugins->AddNode(InitRAW);
+#else
+            (void)s_plugins->AddNode(InitBMP);
+            (void)s_plugins->AddNode(InitLeicaJPEG);
+            (void)s_plugins->AddNode(InitTIFF);
+            (void)s_plugins->AddNode(InitWBMP);
+            (void)s_plugins->AddNode(InitGIF);
+            (void)s_plugins->AddNode(InitPNG);
+            //(void)s_plugins->AddNode(InitFsJPEG);
+#ifdef UNDER_CE
+
+#if defined(SUPERSONIC_CE6_SDK)
+            s_plugins->AddNode(InitFsJPEG);
+#else
+			//s_plugins->AddNode(InitWinAPIJPEG);
+#endif
+#endif
+
+
+#endif
+                        
 
 #ifdef _WIN32
+#ifndef UNDER_CE
 			if (!load_local_plugins_only) {
-				int count = 0;
+				int count = 0; //lint !e578 Declaration hides symbol std::count
 				char buffer[MAX_PATH + 200];
 				char current_dir[2 * _MAX_PATH], module[2 * _MAX_PATH];
 				BOOL bOk = FALSE;
 
 				// store the current directory. then set the directory to the application location
 
-				if (GetCurrentDirectory(2 * _MAX_PATH, current_dir) != 0) {
-					if (GetModuleFileName(NULL, module, 2 * _MAX_PATH) != 0) {
+				if (GetCurrentDirectoryA(2 * _MAX_PATH, current_dir) != 0) {
+					if (GetModuleFileNameA(NULL, module, 2 * _MAX_PATH) != 0) {
 						char *last_point = strrchr(module, '\\');
 
 						if (last_point) {
 							*last_point = '\0';
 
-							bOk = SetCurrentDirectory(module);
+							bOk = SetCurrentDirectoryA(module);
 						}
 					}
 				}
@@ -284,29 +321,29 @@ FreeImage_Initialise(BOOL load_local_plugins_only) {
 
 				while (count < s_search_list_size) {
 					_finddata_t find_data;
-					long find_handle;
+					int find_handle;
 
 					strcpy(buffer, s_search_list[count]);
 					strcat(buffer, "*.fip");
 
-					if ((find_handle = (long)_findfirst(buffer, &find_data)) != -1L) {
+					if ((find_handle = (int)_findfirst(buffer, &find_data)) != -1L) {
 						do {
 							strcpy(buffer, s_search_list[count]);
 							strncat(buffer, find_data.name, MAX_PATH + 200);
 
-							HINSTANCE instance = LoadLibrary(buffer);
+							HINSTANCE instance = LoadLibraryA(buffer);
 
 							if (instance != NULL) {
 								FARPROC proc_address = GetProcAddress(instance, "_Init@8");
 
 								if (proc_address != NULL)
-									s_plugins->AddNode((FI_InitProc)proc_address, (void *)instance);
+									(void)s_plugins->AddNode((FI_InitProc)proc_address, (void *)instance);
 								else
-									FreeLibrary(instance);
+									(void)FreeLibrary(instance);
 							}
 						} while (_findnext(find_handle, &find_data) != -1L);
 
-						_findclose(find_handle);
+						(void)_findclose(find_handle);
 					}
 
 					count++;
@@ -315,8 +352,9 @@ FreeImage_Initialise(BOOL load_local_plugins_only) {
 				// restore the current directory
 
 				if (bOk)
-					SetCurrentDirectory(current_dir);
+					(void)SetCurrentDirectoryA(current_dir);
 			}
+#endif // UNDER_CE
 #endif // _WIN32
 		}
 	}
@@ -324,7 +362,10 @@ FreeImage_Initialise(BOOL load_local_plugins_only) {
 
 void DLL_CALLCONV
 FreeImage_DeInitialise() {
-	--s_plugin_reference_count;
+
+    s_plugins->Deinit();
+	
+    --s_plugin_reference_count;
 
 	if (s_plugin_reference_count == 0) {
 		delete s_plugins;
@@ -503,15 +544,23 @@ FreeImage_RegisterLocalPlugin(FI_InitProc proc_address, const char *format, cons
 FREE_IMAGE_FORMAT DLL_CALLCONV
 FreeImage_RegisterExternalPlugin(const char *path, const char *format, const char *description, const char *extension, const char *regexpr) {
 	if (path != NULL) {
-		HINSTANCE instance = LoadLibrary(path);
+        wchar_t strPathW[_MAX_PATH] = {0};
+        size_t szReturnValue;
+        (void)mbstowcs_s(&szReturnValue, strPathW, _MAX_PATH * sizeof(wchar_t), path,  _TRUNCATE);
+        HINSTANCE instance = LoadLibrary(strPathW);
+		//HINSTANCE instance = LoadLibrary(path);
 
 		if (instance != NULL) {
-			FARPROC proc_address = GetProcAddress(instance, "_Init@8");
+#ifdef UNDER_CE
+			FARPROC proc_address = GetProcAddress(instance, L"_Init@8");
+#else
+        FARPROC proc_address = GetProcAddress(instance, "_Init@8");
+#endif // UNDER_CE
 
 			FREE_IMAGE_FORMAT result = s_plugins->AddNode((FI_InitProc)proc_address, (void *)instance, format, description, extension, regexpr);
 
 			if (result == FIF_UNKNOWN)
-				FreeLibrary(instance);
+				(void)FreeLibrary(instance);
 
 			return result;
 		}
@@ -732,8 +781,8 @@ FreeImage_GetFIFFromFilename(const char *filename) {
 				} else {
 					// make a copy of the extension list and split it
 
-					char *copy = (char *)malloc(strlen(FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i)) + 1);
-					memset(copy, 0, strlen(FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i)) + 1);
+					char *copy = (char *)malloc(strlen(FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i)) + 1); //lint !e578 Declaration hides symbol std::copy
+					memset(copy, 0, strlen(FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i)) + 1); //lint !e668 Possibly passing a null pointer
 					memcpy(copy, FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i), strlen(FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i)));
 
 					// get the first token
@@ -773,9 +822,9 @@ FreeImage_GetFIFFromFilenameU(const wchar_t *filename) {
 	char *extension = (char *)malloc(wcslen(place)+1);
 	unsigned int i=0;
 	for(; i < wcslen(place); i++) // convert 16-bit to 8-bit
-		extension[i] = (char)(place[i] & 0x00FF);
+		extension[i] = (char)(place[i] & 0x00FF); //lint !e613 Possible use of null pointer
 	// set terminating 0
-	extension[i]=0;
+	extension[i]=0; //lint !e613 Possible use of null pointer
 	FREE_IMAGE_FORMAT fRet = FreeImage_GetFIFFromFilename(extension);
 	free(extension);
 
@@ -793,11 +842,11 @@ FreeImage_Validate(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle) {
 		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
 
 		if (node) {
-			long tell = io->tell_proc(handle);
+			int tell = io->tell_proc(handle); //lint !e578 Declaration hides symbol tell(int)
 
 			validated = (node != NULL) ? (node->m_enabled) ? (node->m_plugin->validate_proc != NULL) ? node->m_plugin->validate_proc(io, handle) : FALSE : FALSE : FALSE;
 
-			io->seek_proc(handle, tell, SEEK_SET);
+			(void)io->seek_proc(handle, tell, SEEK_SET);
 		}
 
 		return validated;

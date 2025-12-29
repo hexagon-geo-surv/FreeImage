@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // GetType
 //
 // Design and implementation by
@@ -42,9 +42,13 @@ FreeImage_GetFileTypeFromHandle(FreeImageIO *io, fi_handle handle, int size) {
 				if(fif == FIF_TIFF) {
 					// many camera raw files use a TIFF signature ...
 					// ... try to revalidate against FIF_RAW (even if it breaks the code genericity)
+                    assert(0);
+                    // currentyl not supported since the RAW is not ported to CE
+                    /*
 					if (FreeImage_Validate(FIF_RAW, io, handle)) {
 						return FIF_RAW;
 					}
+                    */
 				}
 				return fif;
 			}

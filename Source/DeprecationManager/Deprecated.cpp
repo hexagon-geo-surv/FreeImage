@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // Deprecated functions
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -29,7 +29,9 @@
 FIBITMAP *DLL_CALLCONV 
 FreeImage_RotateClassic(FIBITMAP *dib, double angle) {
 #ifdef _WIN32
+#ifndef UNDER_CE
 	DEPRECATE("FreeImage_RotateClassic()", "FreeImage_Rotate()")
+#endif // UNDER_CE
 #endif // _WIN32
 	return FreeImage_Rotate(dib, angle, NULL);
 }

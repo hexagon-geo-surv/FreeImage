@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // Utility functions
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
-// - Hervé Drolon <drolon@infonie.fr>
+// - HervÃ© Drolon <drolon@infonie.fr>
 // - Ryan Rubley (ryan@lostreality.org)
 //
 // This file is part of FreeImage 3
@@ -230,8 +230,11 @@ AssignPixel(BYTE* dst, BYTE* src, unsigned bytesperpixel) {
 			break;
 
 		case 3: // FIT_BITMAP (24-bit)
+#ifdef UNDER_CE
+            memcpy(dst, src, bytesperpixel);
+#else
 			*(reinterpret_cast<WORD*>(dst)) = *(reinterpret_cast<WORD*> (src));
-			dst[2] = src[2];
+#endif // UNDER_CE
 			break;
 
 		case 4: // FIT_BITMAP (32-bit) / FIT_UINT32 / FIT_INT32 / FIT_FLOAT
@@ -438,10 +441,10 @@ template <class T> T CLAMP(T value, T min_value, T max_value) {
  Addison-Wesley, Reading, 1974.
 */
 template <class T> void 
-MAXMIN(const T* L, long n, T& max, T& min) {
-	long i1, i2, i, j;
+MAXMIN(const T* L, int n, T& max, T& min) {
+	int i1, i2, i, j;
 	T x1, x2;
-	long k1, k2;
+	int k1, k2;
 
 	i1 = 0; i2 = 0; min = L[0]; max = L[0]; j = 0;
 	if((n % 2) != 0)  j = 1;

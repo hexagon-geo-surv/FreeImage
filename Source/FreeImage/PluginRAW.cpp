@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // RAW camera image loader
 //
 // Design and implementation by 
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -43,11 +43,11 @@ class LibRaw_freeimage_datastream : public LibRaw_abstract_datastream {
 private: 
 	FreeImageIO *_io;
 	fi_handle _handle;
-	long _eof;
+	int _eof;
 
 public:
 	LibRaw_freeimage_datastream(FreeImageIO *io, fi_handle handle) : _io(io), _handle(handle) {
-		long start_pos = io->tell_proc(handle);
+		int start_pos = io->tell_proc(handle);
 		io->seek_proc(handle, 0, SEEK_END);
 		_eof = io->tell_proc(handle);
 		io->seek_proc(handle, start_pos, SEEK_SET);
@@ -67,7 +67,7 @@ public:
     }
     virtual int seek(INT64 offset, int origin) { 
         if(substream) return substream->seek(offset, origin);
-		return _io->seek_proc(_handle, (long)offset, origin);
+		return _io->seek_proc(_handle, (int)offset, origin);
 	} 
     virtual INT64 tell() { 
 		if(substream) return substream->tell();

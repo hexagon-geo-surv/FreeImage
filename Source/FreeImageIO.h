@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // Input/Output functions
 //
 // Design and implementation by
@@ -32,16 +32,20 @@ FI_STRUCT (FIMEMORYHEADER) {
 	/// remember to delete the buffer
 	BOOL delete_me;
 	/// file length
-	long filelen;
+	int filelen;
 	/// buffer size
-	long datalen;
+	int datalen;
 	/// current position
-	long curpos;
+	int curpos;
 	/// start buffer address
 	void *data;
 };
 
 void SetDefaultIO(FreeImageIO *io);
+
+bool IsDefaultIO(const FreeImageIO *io);
+
+bool IsMemoryIO(const FreeImageIO *io);
 
 void SetMemoryIO(FreeImageIO *io);
 

@@ -1,4 +1,4 @@
-/* zconf.h -- configuration of the zlib compression library
+﻿/* zconf.h -- configuration of the zlib compression library
  * Copyright (C) 1995-2010 Jean-loup Gailly.
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
@@ -361,7 +361,12 @@ typedef uLong FAR uLongf;
 #endif
 
 #ifdef STDC
+#ifdef UNDER_CE
+#include<windows.h>
+#include<types.h>
+#else
 #  include <sys/types.h>    /* for off_t */
+#endif // UNDER_CE
 #endif
 
 /* a little trick to accommodate both "#define _LARGEFILE64_SOURCE" and

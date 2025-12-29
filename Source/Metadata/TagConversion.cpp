@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // Tag to string conversion functions
 //
 // Design and implementation by
-// - Herv� Drolon <drolon@infonie.fr>
+// - Hervé Drolon <drolon@infonie.fr>
 //
 // This file is part of FreeImage 3
 //
@@ -295,7 +295,7 @@ ConvertExifTag(FITAG *tag) {
 
 		case TAG_COMPONENTS_CONFIGURATION:
 		{
-			char *componentStrings[7] = {"", "Y", "Cb", "Cr", "R", "G", "B"};
+			const char *componentStrings[7] = {"", "Y", "Cb", "Cr", "R", "G", "B"};
 			BYTE *pvalue = (BYTE*)FreeImage_GetTagValue(tag);
 			for(DWORD i = 0; i < MIN((DWORD)4, FreeImage_GetTagCount(tag)); i++) {
 				int j = pvalue[i];

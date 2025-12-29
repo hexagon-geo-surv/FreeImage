@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // X11 and SVG Color name lookup
 //
 // Design and implementation by
@@ -26,7 +26,7 @@
 // RGB color names  ---------------------------------------------------------
 
 typedef struct tagNamedColor {
-        char *name;     // color name
+        const char *name;     // color name
         BYTE  r;        // red value
         BYTE  g;        // green value
         BYTE  b;        // blue value
@@ -73,7 +73,7 @@ FreeImage_LookupNamedColor(const char *szColor, const NamedColor *color_array, i
 
     // make lower case name, squezze white space
 
-    for (i = 0; szColor[i] && i < sizeof(color) - 1; i++) {
+    for (i = 0; szColor[i] && i < (int)sizeof(color) - 1; i++) {
         if (isspace(szColor[i]))
             continue;
         if (isupper(szColor[i]))
@@ -649,9 +649,9 @@ static NamedColor SVGColorMap[] = {
         { "gold",                       255, 215,   0 },
         { "goldenrod",                  218, 165,  32 },
         { "gray",                       128, 128, 128 },
-        { "grey",                       128, 128, 128 },
         { "green",                        0, 128,   0 },
         { "greenyellow",                173, 255,  47 },
+        { "grey",                       128, 128, 128 },
         { "honeydew",                   240, 255, 240 },
         { "hotpink",                    255, 105, 180 },
         { "indianred",                  205,  92,  92 },

@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // Input/Output functions
 //
 // Design and implementation by
@@ -36,11 +36,11 @@ _WriteProc(void *buffer, unsigned size, unsigned count, fi_handle handle) {
 }
 
 int DLL_CALLCONV
-_SeekProc(fi_handle handle, long offset, int origin) {
+_SeekProc(fi_handle handle, int offset, int origin) {
 	return fseek((FILE *)handle, offset, origin);
 }
 
-long DLL_CALLCONV
+int DLL_CALLCONV
 _TellProc(fi_handle handle) {
 	return ftell((FILE *)handle);
 }
@@ -55,6 +55,25 @@ SetDefaultIO(FreeImageIO *io) {
 	io->write_proc = _WriteProc;
 }
 
+bool IsDefaultIO(const FreeImageIO *io)
+{
+    bool bReturn = false;
+
+    if(io != NULL)
+    {
+        if( io->read_proc == _ReadProc &&
+            io->seek_proc == _SeekProc &&
+            io->tell_proc == _TellProc &&
+            io->write_proc == _WriteProc)
+        {
+            bReturn = true;
+        }
+    }
+
+    return bReturn;
+}
+
+
 // =====================================================================
 // Memory IO functions
 // =====================================================================
@@ -67,7 +86,7 @@ _MemoryReadProc(void *buffer, unsigned size, unsigned count, fi_handle handle) {
 
 	for(x = 0; x < count; x++) {
 		//if there isnt size bytes left to read, set pos to eof and return a short count
-		if( (mem_header->filelen - mem_header->curpos) < (long)size ) {
+		if( (mem_header->filelen - mem_header->curpos) < (int)size ) {
 			mem_header->curpos = mem_header->filelen;
 			break;
 		}
@@ -82,12 +101,12 @@ _MemoryReadProc(void *buffer, unsigned size, unsigned count, fi_handle handle) {
 unsigned DLL_CALLCONV 
 _MemoryWriteProc(void *buffer, unsigned size, unsigned count, fi_handle handle) {
 	void *newdata;
-	long newdatalen;
+	int newdatalen;
 
 	FIMEMORYHEADER *mem_header = (FIMEMORYHEADER*)(((FIMEMORY*)handle)->data);
 
 	//double the data block size if we need to
-	while( (mem_header->curpos + (long)(size*count)) >= mem_header->datalen ) {
+	while( (mem_header->curpos + (int)(size*count)) >= mem_header->datalen ) {
 		//if we are at or above 1G, we cant double without going negative
 		if( mem_header->datalen & 0x40000000 ) {
 			//max 2G
@@ -118,7 +137,7 @@ _MemoryWriteProc(void *buffer, unsigned size, unsigned count, fi_handle handle) 
 }
 
 int DLL_CALLCONV 
-_MemorySeekProc(fi_handle handle, long offset, int origin) {
+_MemorySeekProc(fi_handle handle, int offset, int origin) {
 	FIMEMORYHEADER *mem_header = (FIMEMORYHEADER*)(((FIMEMORY*)handle)->data);
 
 	switch(origin) { //0 to filelen-1 are 'inside' the file
@@ -148,7 +167,7 @@ _MemorySeekProc(fi_handle handle, long offset, int origin) {
 	return -1;
 }
 
-long DLL_CALLCONV 
+int DLL_CALLCONV 
 _MemoryTellProc(fi_handle handle) {
 	FIMEMORYHEADER *mem_header = (FIMEMORYHEADER*)(((FIMEMORY*)handle)->data);
 
@@ -163,4 +182,22 @@ SetMemoryIO(FreeImageIO *io) {
 	io->seek_proc  = _MemorySeekProc;
 	io->tell_proc  = _MemoryTellProc;
 	io->write_proc = _MemoryWriteProc;
+}
+
+bool IsMemoryIO(const FreeImageIO *io)
+{
+    bool bReturn = false;
+
+    if(io != NULL)
+    {
+        if( io->read_proc == _MemoryReadProc &&
+            io->seek_proc == _MemorySeekProc &&
+            io->tell_proc == _MemoryTellProc &&
+            io->write_proc == _MemoryWriteProc)
+        {
+            bReturn = true;
+        }
+    }
+
+    return bReturn;
 }

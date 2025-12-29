@@ -1,4 +1,4 @@
-// ==========================================================
+﻿// ==========================================================
 // Multi-Page functions
 //
 // Design and implementation by
@@ -6,7 +6,7 @@
 // - Laurent Rocher (rocherl@club-internet.fr)
 // - Steve Johnson (steve@parisgroup.net)
 // - Petr Pytelka (pyta@lightcomp.com)
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Vadim Alexandrov (vadimalexandrov@users.sourceforge.net
 // - Martin Dyring-Andersen (mda@spamfighter.com)
 // - Volodymyr Goncharov (volodymyr.goncharov@gmail.com)
@@ -74,6 +74,16 @@ struct BlockReference : public BlockTypeS {
 
 typedef std::list<BlockTypeS *> BlockList;
 typedef std::list<BlockTypeS *>::iterator BlockListIterator;
+
+template<typename T>
+struct SmartPointer
+{
+#if __cplusplus > 201103L
+    typedef std::unique_ptr<T> pointer;
+#else
+    typedef std::auto_ptr<T> pointer;
+#endif
+};
 
 // ----------------------------------------------------------
 
@@ -251,7 +261,7 @@ FreeImage_OpenMultiBitmap(FREE_IMAGE_FORMAT fif, const char *filename, BOOL crea
 			PluginNode *node = list->FindNodeFromFIF(fif);
 
 			if (node) {
-				std::auto_ptr<FreeImageIO> io (new FreeImageIO);
+				SmartPointer<FreeImageIO>::pointer io (new FreeImageIO);
 
 				SetDefaultIO(io.get());
 
@@ -262,8 +272,8 @@ FreeImage_OpenMultiBitmap(FREE_IMAGE_FORMAT fif, const char *filename, BOOL crea
 					}
 				}
 
-				std::auto_ptr<FIMULTIBITMAP> bitmap (new FIMULTIBITMAP);
-				std::auto_ptr<MULTIBITMAPHEADER> header (new MULTIBITMAPHEADER);
+				SmartPointer<FIMULTIBITMAP>::pointer bitmap (new FIMULTIBITMAP);
+				SmartPointer<MULTIBITMAPHEADER>::pointer header (new MULTIBITMAPHEADER);
 				header->m_filename = new char[strlen(filename) + 1];
 				strcpy(header->m_filename, filename);
 				header->node = node;
@@ -296,7 +306,7 @@ FreeImage_OpenMultiBitmap(FREE_IMAGE_FORMAT fif, const char *filename, BOOL crea
 					std::string cache_name;
 					ReplaceExtension(cache_name, filename, "ficache");
 
-					std::auto_ptr<CacheFile> cache_file (new CacheFile(cache_name, keep_cache_in_memory));
+					SmartPointer<CacheFile>::pointer cache_file (new CacheFile(cache_name, keep_cache_in_memory));
 
 					if (cache_file->open()) {
 						// we can use release() as std::bad_alloc won't be thrown from here on
@@ -336,9 +346,9 @@ FreeImage_OpenMultiBitmapFromHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_h
 				PluginNode *node = list->FindNodeFromFIF(fif);
 			
 				if (node) {
-					std::auto_ptr<FIMULTIBITMAP> bitmap (new FIMULTIBITMAP);
-					std::auto_ptr<MULTIBITMAPHEADER> header (new MULTIBITMAPHEADER);
-					std::auto_ptr<FreeImageIO> tmp_io (new FreeImageIO (*io));
+					SmartPointer<FIMULTIBITMAP>::pointer bitmap (new FIMULTIBITMAP);
+					SmartPointer<MULTIBITMAPHEADER>::pointer header (new MULTIBITMAPHEADER);
+					SmartPointer<FreeImageIO>::pointer tmp_io (new FreeImageIO (*io));
 					header->io = tmp_io.get();
 					header->m_filename = NULL;
 					header->node = node;
@@ -364,7 +374,7 @@ FreeImage_OpenMultiBitmapFromHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_h
 
 					if (!read_only) {
 						// set up the cache
-						std::auto_ptr<CacheFile> cache_file (new CacheFile("", TRUE));
+						SmartPointer<CacheFile>::pointer cache_file (new CacheFile("", TRUE));
 						
 						if (cache_file->open()) {
 							header->m_cachefile = cache_file.release();
@@ -509,7 +519,7 @@ FreeImage_CloseMultiBitmap(FIMULTIBITMAP *bitmap, int flags) {
 				
 					// saves changes
 					if (f == NULL) {
-						FreeImage_OutputMessageProc(header->fif, "Failed to open %s, %s", spool_name.c_str(), strerror(errno));
+						FreeImage_OutputMessageProc(header->fif, "Failed to open %s, %s", spool_name.c_str()/*, strerror(errno)*/);
 						success = FALSE;
 					} else {
 						success = FreeImage_SaveMultiBitmapToHandle(header->fif, bitmap, header->io, (fi_handle)f, flags);
@@ -518,7 +528,7 @@ FreeImage_CloseMultiBitmap(FIMULTIBITMAP *bitmap, int flags) {
 
 						if (fclose(f) != 0) {
 							success = FALSE;
-							FreeImage_OutputMessageProc(header->fif, "Failed to close %s, %s", spool_name.c_str(), strerror(errno));
+							FreeImage_OutputMessageProc(header->fif, "Failed to close %s, %s", spool_name.c_str()/*, strerror(errno)*/);
 						}
 					}
 					if (header->handle) {
@@ -527,7 +537,7 @@ FreeImage_CloseMultiBitmap(FIMULTIBITMAP *bitmap, int flags) {
 				
 					// applies changes to the destination file
 
-					if (success) {
+					/*if (success) {
 						remove(header->m_filename);
 						success = (rename(spool_name.c_str(), header->m_filename) == 0) ? TRUE:FALSE;
 						if(!success) {
@@ -535,7 +545,7 @@ FreeImage_CloseMultiBitmap(FIMULTIBITMAP *bitmap, int flags) {
 						}
 					} else {
 						remove(spool_name.c_str());
-					}
+					}*/
 				} catch (std::bad_alloc &) {
 					success = FALSE;
 				}

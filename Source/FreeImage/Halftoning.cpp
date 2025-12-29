@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // Bitmap conversion routines
 // Thresholding and halftoning functions
 // Design and implementation by
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Dennis Lim (dlkj@users.sourceforge.net)
 // - Thomas Chmielewski (Chmielewski.Thomas@oce.de)
 //

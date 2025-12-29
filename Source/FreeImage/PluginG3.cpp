@@ -1,8 +1,8 @@
-// ==========================================================
+﻿// ==========================================================
 // G3 Fax Loader
 //
 // Design and implementation by
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Petr Pytelka (pyta@lightcomp.com)
 //
 // This file is part of FreeImage 3
@@ -83,9 +83,9 @@ _g3UnmapProc(thandle_t fd, tdata_t base, toff_t size) {
 
 static toff_t
 G3GetFileSize(FreeImageIO *io, fi_handle handle) {
-    long currentPos = io->tell_proc(handle);
+    int currentPos = io->tell_proc(handle);
     io->seek_proc(handle, 0, SEEK_END);
-    long fileSize = io->tell_proc(handle);
+    int fileSize = io->tell_proc(handle);
     io->seek_proc(handle, currentPos, SEEK_SET);
     return fileSize;
 }

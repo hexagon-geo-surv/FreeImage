@@ -1,4 +1,4 @@
-// NeuQuant Neural-Net Quantization Algorithm
+ï»¿// NeuQuant Neural-Net Quantization Algorithm
 // ------------------------------------------
 //
 // Copyright (c) 1994 Anthony Dekker
@@ -22,12 +22,12 @@
 // -------
 // January 2001: Adaptation of the Neural-Net Quantization Algorithm
 //               for the FreeImage 2 library
-//               Author: Hervé Drolon (drolon@infonie.fr)
+//               Author: HervÃ© Drolon (drolon@infonie.fr)
 // March 2004:   Adaptation for the FreeImage 3 library (port to big endian processors)
-//               Author: Hervé Drolon (drolon@infonie.fr)
+//               Author: HervÃ© Drolon (drolon@infonie.fr)
 // April 2004:   Algorithm rewritten as a C++ class. 
 //               Fixed a bug in the algorithm with handling of 4-byte boundary alignment.
-//               Author: Hervé Drolon (drolon@infonie.fr)
+//               Author: HervÃ© Drolon (drolon@infonie.fr)
 ///////////////////////////////////////////////////////////////////////
 
 #include "Quantizers.h"
@@ -334,7 +334,7 @@ void NNQuantizer::alterneigh(int rad, int i, int b, int g, int r) {
  @param g green pixel component
  @param r red pixel component
 */
-void NNQuantizer::getSample(long pos, int *b, int *g, int *r) {
+void NNQuantizer::getSample(int pos, int *b, int *g, int *r) {
 	// get equivalent pixel coordinates 
 	// - assume it's a 24-bit image -
 	int x = pos % img_line;
@@ -351,7 +351,7 @@ void NNQuantizer::learn(int sampling_factor) {
 	int i, j, b, g, r;
 	int radius, rad, alpha, step, delta, samplepixels;
 	int alphadec; // biased by 10 bits
-	long pos, lengthcount;
+	int pos, lengthcount;
 
 	// image size as viewed by the scan algorithm
 	lengthcount = img_width * img_height * 3;

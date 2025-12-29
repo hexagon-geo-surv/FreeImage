@@ -1,9 +1,9 @@
-// ==========================================================
+﻿// ==========================================================
 // Bitmap conversion routines
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
-// - Hervé Drolon (drolon@infonie.fr)
+// - HervÃ© Drolon (drolon@infonie.fr)
 // - Jani Kajala (janik@remedy.fi)
 // - Mihail Naydenov (mnaydenov@users.sourceforge.net)
 //
@@ -26,6 +26,13 @@
 #include "Utilities.h"
 #include "Quantizers.h"
 
+#ifdef UNDER_CE
+
+#ifdef max
+#undef max
+#endif // max
+
+#endif // UNDER_CE
 // ----------------------------------------------------------
 
 #define CONVERT(from, to) case to : FreeImage_ConvertLine##from##To##to(bits, scanline, FreeImage_GetWidth(dib)); break;
@@ -72,7 +79,6 @@ BOOL SwapRedBlue32(FIBITMAP* dib) {
 			INPLACESWAP(pixel[0], pixel[2]);
 		}
 	}
-	
 	return TRUE;
 }
 
@@ -102,10 +108,11 @@ CMY to RGB [0-1]: (1 - C,M,Y)
 mapped to [0-MAX_VAL]: 
 (MAX_VAL - C,M,Y) * (MAX_VAL - K) / MAX_VAL
 */
+
 template <class T>
-static inline void 
-CMYKToRGB(T C, T M, T Y, T K, T* out) {
-	unsigned max_val = std::numeric_limits<T>::max();
+static inline void  CMYKToRGB(T C, T M, T Y, T K, T* out)
+{
+    unsigned max_val = std::numeric_limits<T>::max();
 	
 	unsigned r = (max_val - C) * (max_val - K) / max_val;
 	unsigned g = (max_val - M) * (max_val - K) / max_val;
@@ -164,7 +171,7 @@ ConvertCMYKtoRGBA(FIBITMAP* dib) {
 	BYTE *line_start = FreeImage_GetScanLine(dib, 0);
 	const unsigned pitch = FreeImage_GetPitch(dib);
 	
-	unsigned samplesperpixel = FreeImage_GetLine(dib) / width / channelSize;
+	unsigned samplesperpixel = FreeImage_GetLine(dib) / width / (unsigned int)channelSize;
 
 	if(channelSize == sizeof(WORD)) {
 		_convertCMYKtoRGBA<WORD>(width, height, line_start, pitch, samplesperpixel);
@@ -213,7 +220,7 @@ CIELabToXYZ(float L, float a, float b, float *X, float *Y, float *Z) {
 	static const float ref_Y = 100.000F;
 	static const float ref_Z = 108.883F;
 
-	*X = ref_X * var_X;	// ref_X = 95.047 (Observer= 2°, Illuminant= D65)
+	*X = ref_X * var_X;	// ref_X = 95.047 (Observer= 2Â°, Illuminant= D65)
 	*Y = ref_Y * var_Y;	// ref_Y = 100.000
 	*Z = ref_Z * var_Z;	// ref_Z = 108.883
 }
@@ -223,7 +230,7 @@ XYZ -> RGB conversion from http://www.easyrgb.com/
 */
 static void 
 XYZToRGB(float X, float Y, float Z, float *R, float *G, float *B) {
-	float var_X = X / 100; // X from 0 to  95.047 (Observer = 2°, Illuminant = D65)
+	float var_X = X / 100; // X from 0 to  95.047 (Observer = 2Â°, Illuminant = D65)
 	float var_Y = Y / 100; // Y from 0 to 100.000
 	float var_Z = Z / 100; // Z from 0 to 108.883
 
@@ -313,13 +320,13 @@ ConvertLABtoRGB(FIBITMAP* dib) {
 	BYTE *line_start = FreeImage_GetScanLine(dib, 0);
 	const unsigned pitch = FreeImage_GetPitch(dib);
 	
-	unsigned samplesperpixel = FreeImage_GetLine(dib) / width / channelSize;
+	size_t samplesperpixel = FreeImage_GetLine(dib) / width / channelSize;
 			
 	if(channelSize == 1) {
-		_convertLABtoRGB<BYTE>(width, height, line_start, pitch, samplesperpixel);
+		_convertLABtoRGB<BYTE>(width, height, line_start, pitch, (unsigned int)samplesperpixel);
 	}
 	else {
-		_convertLABtoRGB<WORD>(width, height, line_start, pitch, samplesperpixel);
+		_convertLABtoRGB<WORD>(width, height, line_start, pitch, (unsigned int)samplesperpixel);
 	}
 
 	return TRUE;	
@@ -390,7 +397,7 @@ RemoveAlphaChannel(FIBITMAP* src) {
 	}
 	
 	// copy metadata from src to dst
-	FreeImage_CloneMetadata(dst, src);
+	(void)FreeImage_CloneMetadata(dst, src);
 	
 	return dst;
 }
@@ -419,7 +426,7 @@ FreeImage_ColorQuantizeEx(FIBITMAP *dib, FREE_IMAGE_QUANTIZE quantize, int Palet
 						FIBITMAP *dst = Q.Quantize(PaletteSize, ReserveSize, ReservePalette);
 						if(dst) {
 							// copy metadata from src to dst
-							FreeImage_CloneMetadata(dst, dib);
+							(void)FreeImage_CloneMetadata(dst, dib);
 						}
 						return dst;
 					} catch (const char *) {
@@ -436,7 +443,7 @@ FreeImage_ColorQuantizeEx(FIBITMAP *dib, FREE_IMAGE_QUANTIZE quantize, int Palet
 					FIBITMAP *dst = Q.Quantize(dib, ReserveSize, ReservePalette, sampling);
 					if(dst) {
 						// copy metadata from src to dst
-						FreeImage_CloneMetadata(dst, dib);
+						(void)FreeImage_CloneMetadata(dst, dib);
 					}
 					return dst;
 				}

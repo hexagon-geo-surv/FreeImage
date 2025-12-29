@@ -1,11 +1,11 @@
-// ==========================================================
+﻿// ==========================================================
 // PCX Loader
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
 // - Jani Kajala (janik@remedy.fi)
 // - Markus Loibl (markus.loibl@epost.de)
-// - Herv� Drolon (drolon@infonie.fr)
+// - Hervé Drolon (drolon@infonie.fr)
 // - Juergen Riecker (j.riecker@gmx.de)
 //
 // This file is part of FreeImage 3
@@ -428,7 +428,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
 					}
 				}
 
-				io->seek_proc(handle, (long)sizeof(PCXHEADER), SEEK_SET);
+				io->seek_proc(handle, (int)sizeof(PCXHEADER), SEEK_SET);
 			}
 			break;
 		}
